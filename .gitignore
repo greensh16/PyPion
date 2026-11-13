@@ -34,3 +34,6 @@ Thumbs.db
 
 # Python bytecode
 __pycache__/
+
+# setuptools build metadata
+*.egg-info/
