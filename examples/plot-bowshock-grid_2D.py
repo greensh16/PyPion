@@ -1,4 +1,4 @@
-from pypion.example_plots_yt import yt_example_plots
+from pion_reader.example_plots_yt import yt_example_plots
 
 ytp = yt_example_plots("/mnt/massive-stars/data/ostar-xray/mhd_d2n0128l3_s7/",
                        "Ostar_mhd_d2n0128l3_s7",

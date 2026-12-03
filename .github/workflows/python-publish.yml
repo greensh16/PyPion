@@ -1,15 +1,17 @@
-# Build PyPion and upload it to PyPI when a release is published on GitHub.
+# Build pion-reader and upload it to PyPI when a release is published on
+# GitHub.
 #
 # Uses PyPI "trusted publishing" (no API token or password is stored in this
-# repository).  One-time setup by an owner of the pypion project on PyPI:
-#   https://pypi.org/manage/project/pypion/settings/publishing/
-#   -> add a GitHub publisher with this repository's owner and name,
-#      workflow "python-publish.yml" and environment "pypi".
+# repository).  One-time setup on PyPI: Account settings -> Publishing,
+#   https://pypi.org/manage/account/publishing/
+#   -> "Add a new pending publisher" (GitHub) for project "pion-reader",
+#      with this repository's owner and name, workflow "python-publish.yml"
+#      and environment "pypi" (the project is created by the first upload).
 # and in this GitHub repository: Settings -> Environments -> New environment
 # "pypi" (optionally restricted to required reviewers).
 #
-# To make a release: update "version" in pyproject.toml, merge to master,
-# then create a GitHub release with a tag matching the version (e.g. v1.1.2).
+# To make a release: update "version" in pyproject.toml, merge to main,
+# then create a GitHub release with a tag matching the version (e.g. v2.0.0).
 
 name: Upload Python Package
 
@@ -51,7 +53,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: pypi
-      url: https://pypi.org/project/pypion/
+      url: https://pypi.org/project/pion-reader/
     permissions:
       id-token: write   # needed for trusted publishing
     steps:
