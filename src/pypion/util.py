@@ -4,6 +4,17 @@ import astropy.units as unit
 import os
 import glob
 import re
+import warnings
+
+
+def exit_with_error(message):
+    """Stop with an error (raises RuntimeError)."""
+    raise RuntimeError(message)
+
+
+def warning(message):
+    """Print a warning (Python's warnings module)."""
+    warnings.warn(message, stacklevel=2)
 
 
 ######################################################################################
@@ -59,7 +70,7 @@ def batch_silos(dir,
     all_silos = glob.glob(search_pattern)
 
     if not all_silos:
-        nebula_exit_with_error(f"no '{filebase}' silo files found in '{dir}'")
+        exit_with_error(f"no '{filebase}' silo files found in '{dir}'")
 
     # Assume the number of grid levels; this may need to be adjusted based on actual usage
     # Open header data
@@ -223,7 +234,7 @@ def batch_silos(dir,
             if finish_time_sec > sim_walltime_sec:
                 sim_walltime = sim_walltime_sec * inverse_conversion_factors.get(
                     time_unit, 1)
-                nebula_warning(
+                warning(
                     f"specified finish time {float(finish_time):.3f} {time_unit} exceeds the simulation"
                     f" walltime {float(sim_walltime):.3f} {time_unit}")
 
@@ -233,7 +244,7 @@ def batch_silos(dir,
         )
         print(" silo batching completed")
         if not batched_silos:
-            nebula_exit_with_error(
+            exit_with_error(
                 'no silo files found in the specified time range, check your selection criteria'
             )
         return batched_silos
