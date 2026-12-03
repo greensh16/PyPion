@@ -45,6 +45,10 @@ One-time setup:
    `pypi`.  Optionally add required reviewers, so that each upload has to be
    approved.
 
+To check that the package builds on GitHub without releasing it, start
+the workflow by hand: Actions -> Upload Python Package -> Run workflow
+(it builds and checks, and uploads only for a release).
+
 To make a release:
 
 1. Increase `version` in `pyproject.toml` (PyPI does not accept the same
