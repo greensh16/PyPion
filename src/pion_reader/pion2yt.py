@@ -133,7 +133,7 @@ class pion2yt:
         # get extents normalised to length 1, and with negative corner at the origin:
         lmin = np.array(rdata['min_extents'])  #/Dom_size
         lmax = np.array(rdata['max_extents'])  #/Dom_size
-        # switch ordering or array because pypion returns ordering (z,y,x)
+        # switch ordering or array because pion_reader returns ordering (z,y,x)
         N_grids = data.ngrid()[::-1]
         lmin = np.fliplr(lmin)
         lmax = np.fliplr(lmax)
@@ -269,7 +269,7 @@ class pion2yt:
         # get extents in cgs units
         lmin = np.array(rdata['min_extents'])
         lmax = np.array(rdata['max_extents'])
-        # switch ordering or array because pypion returns ordering (z,y,x)
+        # switch ordering or array because pion_reader returns ordering (z,y,x)
         lmin[:, [0, 1]] = lmin[:, [1, 0]]  # swap z,r
         lmax[:, [0, 1]] = lmax[:, [1, 0]]  # swap z,r
         N_grids = np.array(data.ngrid())

@@ -1,35 +1,44 @@
-# Python Library for PION
-Created - 26|08|2019,
+# pion-reader: Python library for PION
 
-Welcome to the Python Library that does post-processing on the .Silo simulation data files outputted from PION. The library works on nested-grid and uniform-grid, and 3D and 2D Silo files.
+Reads and plots the Silo snapshot files written by
+[PION](https://gitlab.git.nrw/jmackey1/pion-dev), on uniform and nested
+grids in 1D, 2D and 3D: both the current layout (all levels of a snapshot
+in one set of files, PION 3.0.0-dev.2 and later) and the older one (one file
+per level).  It continues PyPion (Sam Green et al.; the `pypion` package on
+PyPI), with the module renamed from `pypion` to `pion_reader`.
 
-The relevant files can be found in src/pypion. Example plotting scripts are in examples/, and tests/ reads PION snapshots of both Silo layouts (run `pytest tests`).
+The source is in `src/pion_reader`, example plotting scripts are in
+`examples/`, and `tests/` reads PION snapshots of both layouts
+(`pytest tests`).
 
-# Install via pip:
+# Installation
 
-You can now install PyPion via PyPi:
+```
+python3 -m pip install pion-reader          # or "pion-reader[yt]" with yt
+```
 
-* Just run `python3 -m pip install pypion`
+```python
+from pion_reader.ReadData import ReadData
+data = ReadData("MyRun_0000.00000100.silo")    # all levels of a snapshot
+rho = data.get_2Darray("Density")              # one array per level
+```
 
-In some cases you may need to use `sudo` or install pip with: `sudo apt install python3-pip`
+Scripts written for PyPion only need `pypion` replaced by `pion_reader` in
+their imports.
 
-*Note: This is still in testing phase so errors may occur when installing. Please report problems to [pypion on github](https://github.com/greensh16/PyPion/issues)
+The Silo Python module is installed separately: see the
+[PION documentation](https://pion-docs-dev.readthedocs.io/en/latest/python.html)
+(or the script in `src/silo/` of this repository).
 
-# Install Silo package for python3:
+# Documentation
 
-The install script for Silo can be found at /src/silo/ in this repository. Please download it to ~/.local/silo on your computer and install it there using `bash install_silo.sh` 
+Usage: https://pion-docs-dev.readthedocs.io/en/latest/python.html
 
-# Info on how to get started
+Developers: see `doc/dev.md`; format the code with `tools/format.sh`
+(yapf) before committing.
 
-* Example usage can be found at: [https://www.pion.ie/docs/python.html](https://www.pion.ie/docs/python.html)
+# Developers/Maintainers
 
-* Check out the [Wiki](https://git.dias.ie/compastro/pion_python/-/wikis/home) for more detailed usage.
-
-* How to use the PyPion docker image at: [https://www.pion.ie/docs/python.html](https://www.pion.ie/docs/python.html)
-
-
-# Developers/Maintainers:
-
-* Samuel Green - green@cp.dias.ie
+* Samuel Green
 * Jonathan Mackey
 * Arun Mathew
