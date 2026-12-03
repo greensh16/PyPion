@@ -5,10 +5,15 @@ import os
 import glob
 import re
 
+
 ######################################################################################
 # batch silo files
 ######################################################################################
-def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None,
+def batch_silos(dir,
+                filebase,
+                start_time=None,
+                finish_time=None,
+                time_unit=None,
                 out_frequency=None):
     '''
     Organizes silo files into groups based on their corresponding time instants.
@@ -29,11 +34,7 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
              with each file in the sublist representing a different grid level.
     :raises: RuntimeError if no silo files are found or if expected files for certain levels are missing.
     '''
-    conversion_factors = {
-        'kyr': 3.154e+10,
-        'yr': 3.154e+7,
-        'sec': 1
-    }
+    conversion_factors = {'kyr': 3.154e+10, 'yr': 3.154e+7, 'sec': 1}
 
     inverse_conversion_factors = {
         'kyr': 1 / 3.154e+10,
@@ -42,7 +43,8 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
     }
 
     # Convert start_time and finish_time to seconds based on time_unit
-    factor = conversion_factors.get(time_unit, 1)  # Default to 1 if time_unit is None or unrecognized
+    factor = conversion_factors.get(
+        time_unit, 1)  # Default to 1 if time_unit is None or unrecognized
     start_time_sec = start_time * factor if start_time is not None else None
     finish_time_sec = finish_time * factor if finish_time is not None else None
 
@@ -78,8 +80,9 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
         print(f" grid: uniform")
         # only the first file (PMPIO group 0) of each snapshot
         group = re.compile(r'_(\d{4})\.\d+\.silo$')
-        silos = sorted(f for f in all_silos
-                       if not group.search(f) or group.search(f).group(1) == '0000')
+        silos = sorted(
+            f for f in all_silos
+            if not group.search(f) or group.search(f).group(1) == '0000')
         batched_silos = [[silo] for silo in silos]
         selected_silos = []
         for i, silo in enumerate(batched_silos):
@@ -103,7 +106,9 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
             batched_silos = [batched_silos[i] for i in indices_to_keep]
 
         Ninstances = len(batched_silos)
-        print(f" {Ninstances} time instances between {start_time} {time_unit} and {finish_time} {time_unit}")
+        print(
+            f" {Ninstances} time instances between {start_time} {time_unit} and {finish_time} {time_unit}"
+        )
         print(" batching completed")
         return batched_silos
 
@@ -119,8 +124,10 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
         single_file = not level00_instants
         if single_file:
             pattern = re.compile(r'_0000\.\d+\.silo$')
-            level00_instants = [file for file in all_silos if pattern.search(file)
-                                and '_level' not in os.path.basename(file)]
+            level00_instants = [
+                file for file in all_silos if pattern.search(file)
+                and '_level' not in os.path.basename(file)
+            ]
         batched_silos = [[file] for file in sorted(level00_instants)]
 
         # check if level 00 batched silos are within the asked time range
@@ -147,7 +154,8 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
         if out_frequency is not None:
             Ninstances = len(batched_silos)
             # indices to keep: multiples of out_freq, plus the first and last index
-            indices_to_keep = sorted(set(range(0, Ninstances, out_frequency)) | {0, Ninstances - 1})
+            indices_to_keep = sorted(
+                set(range(0, Ninstances, out_frequency)) | {0, Ninstances - 1})
             batched_silos = [batched_silos[i] for i in indices_to_keep]
 
         # appending other level silos to corresponding time instant (old
@@ -159,13 +167,17 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
 
             # Find and append silo files for the same time instant across other levels
             for level in range(1, Nlevels):
-                level_pattern = re.compile(f'level{str(level).zfill(2)}_{instant_extension}.silo')
+                level_pattern = re.compile(
+                    f'level{str(level).zfill(2)}_{instant_extension}.silo')
 
                 # Find the file for the current level
-                level_instant_file = next((file for file in all_silos if level_pattern.search(file)), None)
+                level_instant_file = next(
+                    (file for file in all_silos if level_pattern.search(file)),
+                    None)
 
                 if level_instant_file is None:
-                    (f"missing silo file for level {level} instant {instant_extension}")
+                    (f"missing silo file for level {level} instant {instant_extension}"
+                     )
                 else:
                     # Append the found file to the corresponding time instant group
                     batched_silos[i].append(level_instant_file)
@@ -181,7 +193,8 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
                 basic = data.get_3Darray('Density')
             sim_time = (basic['sim_time'] * unit.s).value
             data.close()
-            start_time = sim_time * inverse_conversion_factors.get(time_unit, 1)
+            start_time = sim_time * inverse_conversion_factors.get(
+                time_unit, 1)
 
         if finish_time is None:
             data = ReadData(batched_silos[-1])
@@ -193,8 +206,8 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
                 basic = data.get_3Darray('Density')
             sim_time = (basic['sim_time'] * unit.s).value
             data.close()
-            finish_time = sim_time * inverse_conversion_factors.get(time_unit, 1)
-
+            finish_time = sim_time * inverse_conversion_factors.get(
+                time_unit, 1)
 
         if finish_time is not None:
             data = ReadData(batched_silos[-1])
@@ -208,15 +221,19 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
             data.close()
             #finish_time_sec = finish_time * conversion_factors.get(time_unit, 1)
             if finish_time_sec > sim_walltime_sec:
-                sim_walltime = sim_walltime_sec * inverse_conversion_factors.get(time_unit, 1)
+                sim_walltime = sim_walltime_sec * inverse_conversion_factors.get(
+                    time_unit, 1)
                 nebula_warning(
                     f"specified finish time {float(finish_time):.3f} {time_unit} exceeds the simulation"
-                    f" walltime {float(sim_walltime):.3f} {time_unit}"
-                )
+                    f" walltime {float(sim_walltime):.3f} {time_unit}")
 
         Ninstances = len(batched_silos)
-        print(f" {Ninstances} time instances between {start_time:.3f} {time_unit} and {finish_time:.3f} {time_unit}")
+        print(
+            f" {Ninstances} time instances between {start_time:.3f} {time_unit} and {finish_time:.3f} {time_unit}"
+        )
         print(" silo batching completed")
         if not batched_silos:
-            nebula_exit_with_error('no silo files found in the specified time range, check your selection criteria')
+            nebula_exit_with_error(
+                'no silo files found in the specified time range, check your selection criteria'
+            )
         return batched_silos

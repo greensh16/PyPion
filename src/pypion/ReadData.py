@@ -37,7 +37,7 @@ class ReadData(OpenData):
     def get_1Darray(self, param):
 
         level = self.nlevels()
-        arr =  [[None]] * level
+        arr = [[None]] * level
         level_max = [[None]] * level
         level_min = [[None]] * level
         sim_time = self.sim_time().value
@@ -50,21 +50,21 @@ class ReadData(OpenData):
 
             variable_array = np.zeros((self.ngrid()[0]))
 
-            domain=self.dom_size()
+            domain = self.dom_size()
             a = domain['DomSize'][0]
             c = domain['Ndom'][0]
             e, min_ext = self.parameter(param)
             level_max[i] = self.level_max()
             level_min[i] = self.level_min()
-            dx = (level_max[i][0]-level_min[i][0])/c
+            dx = (level_max[i][0] - level_min[i][0]) / c
 
             for idom in range(c):
-              # Sets the positions of each process array.
-              ix = int((min_ext[idom][0] - level_min[i][0])*1.01/dx)
-              x0 = ix * a
-              x1 = x0 + a
-              # Saves all the values into the 1D image array
-              variable_array[x0:x1] = e[idom]
+                # Sets the positions of each process array.
+                ix = int((min_ext[idom][0] - level_min[i][0]) * 1.01 / dx)
+                x0 = ix * a
+                x1 = x0 + a
+                # Saves all the values into the 1D image array
+                variable_array[x0:x1] = e[idom]
 
             arr[i] = variable_array
             i += 1
@@ -74,14 +74,19 @@ class ReadData(OpenData):
             del e
             del variable_array
 
-        return {'data': arr, 'max_extents': level_max, 'min_extents': level_min, 'sim_time': sim_time}
+        return {
+            'data': arr,
+            'max_extents': level_max,
+            'min_extents': level_min,
+            'sim_time': sim_time
+        }
 
     # Function to read 2D data from multiple nested grid levels from
     # a Silo file, and return the data as numpy arrays with extents.
     def get_2Darray(self, param):
 
         level = self.nlevels()
-        arr =  [[None]] * level
+        arr = [[None]] * level
         level_max = [[None]] * level
         level_min = [[None]] * level
         sim_time = self.sim_time().value
@@ -94,7 +99,7 @@ class ReadData(OpenData):
 
             variable_array = np.zeros((self.ngrid()[1], self.ngrid()[0]))
 
-            domain=self.dom_size()
+            domain = self.dom_size()
             a = domain['DomSize'][0]
             b = domain['DomSize'][1]
             c = domain['Ndom'][0]
@@ -102,20 +107,20 @@ class ReadData(OpenData):
             e, min_ext = self.parameter(param)
             level_max[i] = self.level_max()
             level_min[i] = self.level_min()
-            dx = (level_max[i][0]-level_min[i][0])/c
-            dy = (level_max[i][1]-level_min[i][1])/d
+            dx = (level_max[i][0] - level_min[i][0]) / c
+            dy = (level_max[i][1] - level_min[i][1]) / d
             ndom = c * d
 
             for idom in range(ndom):
-              # get the (ix,iy,iz) location of sub-domain from its extents
-              ix = int((min_ext[idom][0] - level_min[i][0])*1.01/dx)
-              iy = int((min_ext[idom][1] - level_min[i][1])*1.01/dy)
-              x0 = ix * a
-              y0 = iy * b
-              x1 = x0 + a
-              y1 = y0 + b
-              variable_array[y0:y1, x0:x1] = e[idom]
-              
+                # get the (ix,iy,iz) location of sub-domain from its extents
+                ix = int((min_ext[idom][0] - level_min[i][0]) * 1.01 / dx)
+                iy = int((min_ext[idom][1] - level_min[i][1]) * 1.01 / dy)
+                x0 = ix * a
+                y0 = iy * b
+                x1 = x0 + a
+                y1 = y0 + b
+                variable_array[y0:y1, x0:x1] = e[idom]
+
             arr[i] = variable_array
             i += 1
 
@@ -126,14 +131,19 @@ class ReadData(OpenData):
             del e
             del variable_array
 
-        return {'data': arr, 'max_extents': level_max, 'min_extents': level_min, 'sim_time': sim_time}
+        return {
+            'data': arr,
+            'max_extents': level_max,
+            'min_extents': level_min,
+            'sim_time': sim_time
+        }
 
     # Function to read 3D data from multiple nested grid levels from
     # a Silo file, and return the data as numpy arrays with extents.
     def get_3Darray(self, param):
 
         level = self.nlevels()
-        arr =  [[None]] * level
+        arr = [[None]] * level
         level_max = [[None]] * level
         level_min = [[None]] * level
         sim_time = self.sim_time()
@@ -144,8 +154,9 @@ class ReadData(OpenData):
         for ilev in range(self.nlevels_to_read()):
             self.open(ilev)
 
-            variable_array = np.zeros((self.ngrid()[2], self.ngrid()[1], self.ngrid()[0]))
-            domain=self.dom_size()
+            variable_array = np.zeros(
+                (self.ngrid()[2], self.ngrid()[1], self.ngrid()[0]))
+            domain = self.dom_size()
             a = domain['DomSize'][0]
             b = domain['DomSize'][1]
             f = domain['DomSize'][2]
@@ -155,24 +166,24 @@ class ReadData(OpenData):
             e, min_ext = self.parameter(param)
             level_max[i] = self.level_max()
             level_min[i] = self.level_min()
-            dx = (level_max[i][0]-level_min[i][0])/c
-            dy = (level_max[i][1]-level_min[i][1])/d
-            dz = (level_max[i][2]-level_min[i][2])/g
+            dx = (level_max[i][0] - level_min[i][0]) / c
+            dy = (level_max[i][1] - level_min[i][1]) / d
+            dz = (level_max[i][2] - level_min[i][2]) / g
             ndom = c * d * g
 
             for idom in range(ndom):
-              # get the (ix,iy,iz) location of sub-domain from its extents
-              ix = int((min_ext[idom][0] - level_min[i][0])*1.01/dx)
-              iy = int((min_ext[idom][1] - level_min[i][1])*1.01/dy)
-              iz = int((min_ext[idom][2] - level_min[i][2])*1.01/dz)
-              x0 = ix * a
-              y0 = iy * b
-              z0 = iz * f
-              x1 = x0 + a
-              y1 = y0 + b
-              z1 = z0 + f
-              variable_array[z0:z1, y0:y1, x0:x1] = e[idom]
-              
+                # get the (ix,iy,iz) location of sub-domain from its extents
+                ix = int((min_ext[idom][0] - level_min[i][0]) * 1.01 / dx)
+                iy = int((min_ext[idom][1] - level_min[i][1]) * 1.01 / dy)
+                iz = int((min_ext[idom][2] - level_min[i][2]) * 1.01 / dz)
+                x0 = ix * a
+                y0 = iy * b
+                z0 = iz * f
+                x1 = x0 + a
+                y1 = y0 + b
+                z1 = z0 + f
+                variable_array[z0:z1, y0:y1, x0:x1] = e[idom]
+
             arr[i] = variable_array
             i += 1
 
@@ -185,4 +196,9 @@ class ReadData(OpenData):
             del f
             del variable_array
 
-        return {'data': arr, 'max_extents': level_max, 'min_extents': level_min, 'sim_time': sim_time}
+        return {
+            'data': arr,
+            'max_extents': level_max,
+            'min_extents': level_min,
+            'sim_time': sim_time
+        }

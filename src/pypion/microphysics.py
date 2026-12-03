@@ -4,18 +4,46 @@ import re
 import numpy as np
 
 # PION constants
-pion_elements = {'H': "Hydrogen", 'He': "Helium", 'C': "Carbon", 'N': "Nitrogen",
-                   'O': "Oxygen", 'Ne': "Neon", 'Si': "Silicon", 'S': "Sulfur",
-                   'Fe': "Iron"}
+pion_elements = {
+    'H': "Hydrogen",
+    'He': "Helium",
+    'C': "Carbon",
+    'N': "Nitrogen",
+    'O': "Oxygen",
+    'Ne': "Neon",
+    'Si': "Silicon",
+    'S': "Sulfur",
+    'Fe': "Iron"
+}
 
-mass = {'H': 1.6738e-24, 'He': 6.6464768e-24, 'C': 1.994374e-23, 'N': 2.325892e-23,
-        'O': 2.6567628e-23, 'Ne': 3.3509177e-23, 'Si': 4.6637066e-23, 'S': 5.3245181e-23,
-        'Fe': 9.2732796e-23}
+mass = {
+    'H': 1.6738e-24,
+    'He': 6.6464768e-24,
+    'C': 1.994374e-23,
+    'N': 2.325892e-23,
+    'O': 2.6567628e-23,
+    'Ne': 3.3509177e-23,
+    'Si': 4.6637066e-23,
+    'S': 5.3245181e-23,
+    'Fe': 9.2732796e-23
+}
 
-atomic_number = {'H': 1, 'He': 2, 'C': 6, 'N': 7, 'O': 8, 'Ne': 10, 'Si': 14, 'S': 16,
-                 'Fe': 26}
+atomic_number = {
+    'H': 1,
+    'He': 2,
+    'C': 6,
+    'N': 7,
+    'O': 8,
+    'Ne': 10,
+    'Si': 14,
+    'S': 16,
+    'Fe': 26
+}
 
-top_level_ions = {'H1+', 'He2+', 'C6+', 'N7+', 'O8+', 'Ne10+', 'Si14+', 'S16+', 'Fe26+'}
+top_level_ions = {
+    'H1+', 'He2+', 'C6+', 'N7+', 'O8+', 'Ne10+', 'Si14+', 'S16+', 'Fe26+'
+}
+
 
 class microphysics():
 
@@ -63,13 +91,16 @@ class microphysics():
         self.chemistry_container['chemistry'] = chemistry_flag
 
         # Define the list of process variable names
-        processes = ['EP_coll_ionisation', 'EP_rad_recombination',
-                     'EP_cooling', 'EP_raytracing', 'EP_phot_ionisation',
-                     'EP_charge_exchange']
+        processes = [
+            'EP_coll_ionisation', 'EP_rad_recombination', 'EP_cooling',
+            'EP_raytracing', 'EP_phot_ionisation', 'EP_charge_exchange'
+        ]
 
         # Define the list of process names corresponding to the process variable names
-        processes_name = ['coll_ionisation', 'rad_recombination', 'cooling',
-                          'raytracing', 'phot_ionisation', 'charge_exchange']
+        processes_name = [
+            'coll_ionisation', 'rad_recombination', 'cooling', 'raytracing',
+            'phot_ionisation', 'charge_exchange'
+        ]
 
         # Check if chemistry_flag is true
         if chemistry_flag:
@@ -87,7 +118,9 @@ class microphysics():
             # Check if the chemistry_code is not 'MPv10'
             if not chemistry_code == 'MPv10':
                 # Exit with an error if the chemistry_code is not 'MPv10'
-                util.pypion_exit_with_error(" PION is not running NEMO v1.0; NelubaPy functionality is limited.")
+                util.pypion_exit_with_error(
+                    " PION is not running NEMO v1.0; NelubaPy functionality is limited."
+                )
             else:
                 # print the chemistry code
                 print(f" Microphysics module loaded")
@@ -116,7 +149,6 @@ class microphysics():
                 self.chemistry_container['Ntracers'] = Ntracers
                 # If verbose is enabled, print the number of chemical tracers
 
-
                 # Loop through each tracer index
                 for i in range(Ntracers):
                     # create a tracer index string with leading zeros
@@ -125,7 +157,8 @@ class microphysics():
                     chem_tracer = header_data.db.GetVar(tracer_index)[0]
 
                     # check if the tracer is an element ('X' denoting elemental mass fraction)
-                    if 'X' in chem_tracer and chem_tracer.replace("_", "").replace("X", "") in pion_elements:
+                    if 'X' in chem_tracer and chem_tracer.replace(
+                            "_", "").replace("X", "") in pion_elements:
                         # extract the element name
                         element = chem_tracer.replace("_", "").replace("X", "")
                         tracer_elements.append(element)
@@ -135,27 +168,34 @@ class microphysics():
                         element_index = element_list.index(element)
                         # append the tracer with the corresponding element to the mpv10tracers list
                         if 0 <= element_index < len(elementWiseTracers):
-                            elementWiseTracers[element_index].append(f'Tr{i:03}_' + chem_tracer)
+                            elementWiseTracers[element_index].append(
+                                f'Tr{i:03}_' + chem_tracer)
 
                     # check if the tracer is a corresponding ion
                     if re.sub(r'\d{1,2}\+', '', chem_tracer) in pion_elements:
-                        self.chemistry_container[chem_tracer] = f'Tr{i:03}_' + chem_tracer.replace('+', 'p')
+                        self.chemistry_container[
+                            chem_tracer] = f'Tr{i:03}_' + chem_tracer.replace(
+                                '+', 'p')
                         # extract the element name
                         element = re.sub(r'\d{1,2}\+', '', chem_tracer)
                         # get the index of the element in the element_list
                         element_index = element_list.index(element)
                         # gppend the tracer with the corresponding ion to the mpv10tracers list
-                        elementWiseTracers[element_index].append(f'Tr{i:03}_' + chem_tracer.replace('+', 'p'))
+                        elementWiseTracers[element_index].append(
+                            f'Tr{i:03}_' + chem_tracer.replace('+', 'p'))
 
                 print(f" Tracers ({Ntracers}): {', '.join(tracer_elements)}")
                 # save mass fraction to chemistry_container dictionary
                 # self.chemistry_container['mass_fractions'] = mass_fractions
                 self.element_list = tracer_elements
-                self.chemistry_container['elemental_mass_fraction'] = mass_fractions
+                self.chemistry_container[
+                    'elemental_mass_fraction'] = mass_fractions
                 self.chemistry_container['tracer_elements'] = tracer_elements
-                self.chemistry_container['element_wise_tracer_list'] = elementWiseTracers
+                self.chemistry_container[
+                    'element_wise_tracer_list'] = elementWiseTracers
         else:
-            util.pypion_exit_with_error('Chemistry flag is inactive in the loaded simulation file.')
+            util.pypion_exit_with_error(
+                'Chemistry flag is inactive in the loaded simulation file.')
         header_data.close()
 
     ######################################################################################
@@ -182,8 +222,11 @@ class microphysics():
 
         for element in elements:
             # Retrieve tracers for the element
-            element_tracers = [self.chemistry_container[f"{element}{q}+" if q > 0 else element]
-                               for q in range(atomic_number[element])]
+            element_tracers = [
+                self.chemistry_container[f"{element}{q}+" if q >
+                                         0 else element]
+                for q in range(atomic_number[element])
+            ]
 
             tracers.append(element_tracers)
 

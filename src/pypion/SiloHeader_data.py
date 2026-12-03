@@ -18,8 +18,9 @@ import sys
 # Point to silo installation folder.
 # I recommend installed silo here at ~/.local/silo/
 from pathlib import Path
+
 home = str(Path.home())
-sys.path.insert(0,home+"/.local/silo/lib")
+sys.path.insert(0, home + "/.local/silo/lib")
 import Silo
 
 import numpy as np
@@ -83,21 +84,21 @@ class OpenData:
 
     # Xmax variable contains the max value for each axis of the grid, for each level
     def xmax_all(self):
-      l = self.nlevels()
-      xmax = [[None]] * l
-      for i in range(l):
-        self.open(i)
-        xmax[i] = self.level_max()
-      return xmax
+        l = self.nlevels()
+        xmax = [[None]] * l
+        for i in range(l):
+            self.open(i)
+            xmax[i] = self.level_max()
+        return xmax
 
     # Xmin variable contains the min value for every axis of the grid.
     def xmin_all(self):
-      l = self.nlevels()
-      xmin = [[None]] * l
-      for i in range(l):
-        self.open(i)
-        xmin[i] = self.level_min()
-      return xmin
+        l = self.nlevels()
+        xmin = [[None]] * l
+        for i in range(l):
+            self.open(i)
+            xmin[i] = self.level_min()
+        return xmin
 
     # Xmax variable contains the max value for every axis of the grid.
     def xmax(self):
@@ -190,10 +191,10 @@ class OpenData:
         # Saves the selected data's dimensions.
         param_dims = self.db.GetVar(par + "_dims")
         # Reshapes the dimensions into the correct orientation.
-        if (self.ndim()==1):
-          param_dims = [param_dims]
+        if (self.ndim() == 1):
+            param_dims = [param_dims]
         else:
-          param_dims = param_dims[::-1]
+            param_dims = param_dims[::-1]
         # Puts the array into the correct format, i.e. (a,b).
         param = np.array(param).reshape(param_dims)
         # return the data, and the number of dimensions
@@ -208,58 +209,57 @@ class OpenData:
         self.db.SetDir(self.level_dir())
         extents = self.db.GetVar("MultiMesh_extents")
         i = 0  # index in extents
-        pp = self.db.GetVar(data+"_varnames")
-        newfile=""
-        nowfile=self.OpenFile
-        newpar=""
-        origfile=""
+        pp = self.db.GetVar(data + "_varnames")
+        newfile = ""
+        nowfile = self.OpenFile
+        newpar = ""
+        origfile = ""
         #for n in paths:
         for n in pp:
-            if n=="":
-              continue # 1st and last elements are empty
+            if n == "":
+                continue  # 1st and last elements are empty
             # if "n" contains a ":" then the domain is in a different file.
             # We need to close the current file and open another one.
-            loc=n.find(":")
+            loc = n.find(":")
             if loc != -1:
-              if (newfile==""):
-                origfile=self.OpenFile
-                nowfile=self.OpenFile
-              else:
-                nowfile=newfile
-              # split newfile into filename + location
-              newfile= n[:loc]
-              newpar = n[loc+1:]
-              # append full path to new filename
-              newfile = ospath.dirname(self.OpenFile) + "/" + newfile
-              # only close old / open new file if they are not the same file
-              if (newfile != nowfile):
-                self.db.Close()
-                self.db = Silo.Open(newfile)
-                self.db.SetDir("/")
-                nowfile=newfile
+                if (newfile == ""):
+                    origfile = self.OpenFile
+                    nowfile = self.OpenFile
+                else:
+                    nowfile = newfile
+                # split newfile into filename + location
+                newfile = n[:loc]
+                newpar = n[loc + 1:]
+                # append full path to new filename
+                newfile = ospath.dirname(self.OpenFile) + "/" + newfile
+                # only close old / open new file if they are not the same file
+                if (newfile != nowfile):
+                    self.db.Close()
+                    self.db = Silo.Open(newfile)
+                    self.db.SetDir("/")
+                    nowfile = newfile
             elif nowfile != self.OpenFile:
-              # domain in the first file, but another file is open
-              self.db.Close()
-              self.db = Silo.Open(self.OpenFile)
-              newpar = n
-              nowfile= self.OpenFile
-              newfile= ""
+                # domain in the first file, but another file is open
+                self.db.Close()
+                self.db = Silo.Open(self.OpenFile)
+                newpar = n
+                nowfile = self.OpenFile
+                newfile = ""
             else:
-              # nothing do do because domain is in my file.
-              newpar = n
-              nowfile= self.OpenFile
+                # nothing do do because domain is in my file.
+                newpar = n
+                nowfile = self.OpenFile
             #print(nowfile,newpar)
-            d,v = ospath.split(newpar)
+            d, v = ospath.split(newpar)
             rank = d[6:10]  # save rank so i can get extents.
             self.db.SetDir(d)
             variable_data, idim = self.variable(v)
             array_param.append(variable_data)
-            min_extents = extents[i:i+idim]
-            i = i + 2*idim
+            min_extents = extents[i:i + idim]
+            i = i + 2 * idim
             exten_param.append(min_extents)
         # re-open original file that was being used for the 1st sub-domain.
         self.db.Close()
         self.db = Silo.Open(self.OpenFile)
         self.db.SetDir("/")
         return np.array(array_param), np.array(exten_param)
-

@@ -31,7 +31,9 @@ VARS = ("Density", "Pressure", "VelocityX", "NG_Mask")
 
 
 def old_files(ndim):
-    return sorted(glob.glob(os.path.join(DATA, f"{ndim}d", "old", "snap_level0*_0000.*.silo")))
+    return sorted(
+        glob.glob(
+            os.path.join(DATA, f"{ndim}d", "old", "snap_level0*_0000.*.silo")))
 
 
 def new_file(ndim, run):
@@ -69,8 +71,10 @@ def test_same_data_all_layouts(ndim, var):
                 assert np.array_equal(a, b)
             else:
                 assert np.allclose(a, b, rtol=1.0e-14, atol=0.0)
-        assert np.array_equal(np.array(ref["min_extents"]), np.array(new["min_extents"]))
-        assert np.array_equal(np.array(ref["max_extents"]), np.array(new["max_extents"]))
+        assert np.array_equal(np.array(ref["min_extents"]),
+                              np.array(new["min_extents"]))
+        assert np.array_equal(np.array(ref["max_extents"]),
+                              np.array(new["max_extents"]))
         assert ref["sim_time"] == new["sim_time"]
 
 
