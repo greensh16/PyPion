@@ -118,7 +118,7 @@ class microphysics():
             # Check if the chemistry_code is not 'MPv10'
             if not chemistry_code == 'MPv10':
                 # Exit with an error if the chemistry_code is not 'MPv10'
-                util.pypion_exit_with_error(
+                util.exit_with_error(
                     " PION is not running NEMO v1.0; NelubaPy functionality is limited."
                 )
             else:
@@ -194,7 +194,7 @@ class microphysics():
                 self.chemistry_container[
                     'element_wise_tracer_list'] = elementWiseTracers
         else:
-            util.pypion_exit_with_error(
+            util.exit_with_error(
                 'Chemistry flag is inactive in the loaded simulation file.')
         header_data.close()
 
