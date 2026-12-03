@@ -7,6 +7,10 @@
 # - 15-02-2019 SG: Added new functions level_max and level_min and nlevels to help with nested grid python.
 # - 22-04-2020 SG: Added all functions that use the init function in the OpenData class.
 # - 22-04-2020 SG: Removed hard-coded cm in xmax and xmin.
+# - 2026-12-03 JM: Snapshots with all levels in one set of files (PION
+#   silo_format 2, since 3.0.0-dev.2): one file name (the _0000 file) gives
+#   all levels, in /level_LL.  Old snapshots (one file per level) are
+#   read as before, from a list of files.
 
 # -------------- Set of libraries needed:
 import sys
@@ -27,15 +31,41 @@ from os import path as ospath
 
 class OpenData:
     # This will open the .SILO file and enters the 'header' directory.
-    # If using multiple levels, this will open the level 0 file.
+    # "files" is the snapshot's file name (all levels in one set of files,
+    # PION silo_format 2), or a list of file names, one per level (old
+    # layout; a one-element list works for both).
     def __init__(self, files):
-        self.data = files
-        self.db = Silo.Open(files[0])
+        if isinstance(files, (str, bytes)):
+            files = [files]
+        self.data = list(files)
+        self.db = Silo.Open(self.data[0])
+        self.OpenFile = self.data[0]
         self.db.SetDir('/header')
-        self.OpenFile = files[0]
+        # layout of the snapshot: 2 = all levels in one set of files
+        self.format = 1
+        if "silo_format" in self.db.GetToc().var_names:
+            self.format = int(self.db.GetVar("silo_format"))
+        self.level = 0
+        self.db.SetDir('/header')
 
-    # Call this function with a for loop to cycle through each level file.
+    # Directory with the data of the current level ("/" for old files).
+    def level_dir(self):
+        if self.format >= 2:
+            return "/level_%02d" % self.level
+        return "/"
+
+    # Call this function with a for loop to cycle through each level:
+    # selects the level's directory (new layout) or opens the level's file
+    # (old layout).
     def open(self, level):
+        self.level = level
+        if self.format >= 2:
+            if self.OpenFile != self.data[0]:
+                self.db.Close()
+                self.db = Silo.Open(self.data[0])
+                self.OpenFile = self.data[0]
+            self.db.SetDir('/header')
+            return
         self.db.Close()
         self.db = Silo.Open(self.data[level])
         self.db.SetDir('/header')
@@ -83,13 +113,13 @@ class OpenData:
 
     # level_xmax variable contains the max value for every axes of each level.
     def level_max(self):
-        self.db.SetDir('/header')
+        self.db.SetDir(self.level_dir() if self.format >= 2 else '/header')
         level_max = self.db.GetVar("level_xmax")
         return level_max
 
     # level_xmin variable contains the min value for every axis of each level.
     def level_min(self):
-        self.db.SetDir('/header')
+        self.db.SetDir(self.level_dir() if self.format >= 2 else '/header')
         level_min = self.db.GetVar("level_xmin")
         return level_min
 
@@ -98,6 +128,13 @@ class OpenData:
         self.db.SetDir('/header')
         level = self.db.GetVar("grid_nlevels")
         return level
+
+    # Number of levels to read: all levels of a snapshot in one set of
+    # files, or the number of level files given (old layout).
+    def nlevels_to_read(self):
+        if self.format >= 2:
+            return int(self.nlevels())
+        return min(int(self.nlevels()), len(self.data))
 
     # ndim variable: how many spatial dimensions on grid
     def ndim(self):
@@ -167,12 +204,13 @@ class OpenData:
     def parameter(self, data):
         array_param = []  # data for each sub-domain
         exten_param = []  # min-extents of each sub-domain
-        self.db.SetDir("/")
+        # the level's multimesh: in /level_LL (new layout) or / (old)
+        self.db.SetDir(self.level_dir())
         extents = self.db.GetVar("MultiMesh_extents")
         i = 0  # index in extents
         pp = self.db.GetVar(data+"_varnames")
         newfile=""
-        nowfile=""
+        nowfile=self.OpenFile
         newpar=""
         origfile=""
         #for n in paths:
@@ -199,6 +237,13 @@ class OpenData:
                 self.db = Silo.Open(newfile)
                 self.db.SetDir("/")
                 nowfile=newfile
+            elif nowfile != self.OpenFile:
+              # domain in the first file, but another file is open
+              self.db.Close()
+              self.db = Silo.Open(self.OpenFile)
+              newpar = n
+              nowfile= self.OpenFile
+              newfile= ""
             else:
               # nothing do do because domain is in my file.
               newpar = n

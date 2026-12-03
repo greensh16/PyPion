@@ -56,10 +56,13 @@ class pion2yt:
       level_list.sort()
 
       ########## Categorizing data files into levels #################
-      if len(level_list) == 1: 
-          print('Simulation Info: Single level')
+      if len(level_list) <= 1:
+          # one level, or all levels in one set of files (PION since
+          # 3.0.0-dev.2): one file (_0000) per snapshot
+          print('Simulation Info: one file per snapshot')
           catalog = []
-          files = sorted(glob.glob(filename + '_0000.*.silo'))
+          files = sorted(f for f in glob.glob(os.path.join(data_path, filename + '_0000.*.silo'))
+                         if '_level' not in os.path.basename(f))
           catalog.append(files)
       else:
           print(f'Simulation Info: {len(level_list)} levels')

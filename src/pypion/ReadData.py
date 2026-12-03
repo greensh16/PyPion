@@ -42,9 +42,11 @@ class ReadData(OpenData):
         level_min = [[None]] * level
         sim_time = self.sim_time().value
 
+        # one level at a time (the levels' directories of one file, or the
+        # files of an old snapshot)
         i = 0
-        for file in self.data:
-            self.open(i)
+        for ilev in range(self.nlevels_to_read()):
+            self.open(ilev)
 
             variable_array = np.zeros((self.ngrid()[0]))
 
@@ -84,9 +86,11 @@ class ReadData(OpenData):
         level_min = [[None]] * level
         sim_time = self.sim_time().value
 
+        # one level at a time (the levels' directories of one file, or the
+        # files of an old snapshot)
         i = 0
-        for file in self.data:
-            self.open(i)
+        for ilev in range(self.nlevels_to_read()):
+            self.open(ilev)
 
             variable_array = np.zeros((self.ngrid()[1], self.ngrid()[0]))
 
@@ -134,9 +138,11 @@ class ReadData(OpenData):
         level_min = [[None]] * level
         sim_time = self.sim_time()
 
+        # one level at a time (the levels' directories of one file, or the
+        # files of an old snapshot)
         i = 0
-        for file in self.data:
-            self.open(i)
+        for ilev in range(self.nlevels_to_read()):
+            self.open(ilev)
 
             variable_array = np.zeros((self.ngrid()[2], self.ngrid()[1], self.ngrid()[0]))
             domain=self.dom_size()

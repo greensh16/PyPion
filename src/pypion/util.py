@@ -76,7 +76,10 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
     # for uniform grid *********************************************************************
     if Nlevels == 1:
         print(f" grid: uniform")
-        silos = sorted(all_silos)
+        # only the first file (PMPIO group 0) of each snapshot
+        group = re.compile(r'_(\d{4})\.\d+\.silo$')
+        silos = sorted(f for f in all_silos
+                       if not group.search(f) or group.search(f).group(1) == '0000')
         batched_silos = [[silo] for silo in silos]
         selected_silos = []
         for i, silo in enumerate(batched_silos):
@@ -111,6 +114,13 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
         pattern = re.compile(r'_level00_0000\.\d+\.silo$')
         # Find and sort level 00 files, one per time instant
         level00_instants = [file for file in all_silos if pattern.search(file)]
+        # Snapshots with all levels in one set of files (PION since
+        # 3.0.0-dev.2): the _0000 file of each snapshot.
+        single_file = not level00_instants
+        if single_file:
+            pattern = re.compile(r'_0000\.\d+\.silo$')
+            level00_instants = [file for file in all_silos if pattern.search(file)
+                                and '_level' not in os.path.basename(file)]
         batched_silos = [[file] for file in sorted(level00_instants)]
 
         # check if level 00 batched silos are within the asked time range
@@ -140,8 +150,9 @@ def batch_silos(dir, filebase, start_time=None, finish_time=None, time_unit=None
             indices_to_keep = sorted(set(range(0, Ninstances, out_frequency)) | {0, Ninstances - 1})
             batched_silos = [batched_silos[i] for i in indices_to_keep]
 
-        # appending other level silos to corresponding time instant
-        for i, instant in enumerate(batched_silos):
+        # appending other level silos to corresponding time instant (old
+        # layout, one file per level)
+        for i, instant in enumerate([] if single_file else batched_silos):
             # Extract the time instant from the level 00 file
             file_name = instant[0].split('/')[-1]
             instant_extension = file_name.split('_')[-1].replace('.silo', '')
