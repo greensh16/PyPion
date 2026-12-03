@@ -231,7 +231,7 @@ class OpenData:
                 newfile = n[:loc]
                 newpar = n[loc + 1:]
                 # append full path to new filename
-                newfile = ospath.dirname(self.OpenFile) + "/" + newfile
+                newfile = ospath.join(ospath.dirname(self.OpenFile), newfile)
                 # only close old / open new file if they are not the same file
                 if (newfile != nowfile):
                     self.db.Close()

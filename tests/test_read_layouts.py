@@ -94,3 +94,13 @@ def test_level_extents_all_levels():
     assert np.array_equal(np.array(xmin), np.array(ro.xmin_all()))
     assert np.array_equal(np.array(xmax), np.array(ro.xmax_all()))
     ro.close()
+
+
+def test_relative_name_multifile(monkeypatch):
+    # a snapshot split into 2 files, opened by a name without a directory:
+    # the domains in the _0001 file must be found next to the _0000 file
+    ref, _, _ = read(new_file(2, "new4"), 2, "Density")
+    monkeypatch.chdir(os.path.join(DATA, "2d", "new4"))
+    rel, _, _ = read("snap_0000.00000000.silo", 2, "Density")
+    for a, b in zip(ref["data"], rel["data"]):
+        assert np.array_equal(a, b)
