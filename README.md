@@ -4,7 +4,7 @@ Modified - 31|05|2022
 
 Welcome to the Python Library that does post-processing on the .Silo simulation data files outputted from PION. The library works on nested-grid and uniform-grid, and 3D and 2D Silo files.
 
-The relevant files can be found in src/pypion. You can use PlotData.py as a test script, it can call a 2D and a 3D function from PlottingClasses.py. See comments insted the python script on how to use it and change for your needs.
+The relevant files can be found in src/pypion. Example plotting scripts are in examples/, and tests/ reads PION snapshots of both Silo layouts (run `pytest tests`).
 
 # Install via pip:
 
