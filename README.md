@@ -2,6 +2,7 @@
 
 [![Documentation](https://img.shields.io/badge/docs-live-blue)](https://www.sgreen.au/rusilo/)
 [![PyPI version](https://img.shields.io/pypi/v/rusilo?logo=pypi&label=PyPI&pypiBaseUrl=https%3A%2F%2Fpypi.org)](https://pypi.org/project/rusilo/)
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24813036.svg)](https://doi.org/10.5281/zenodo.24813036)
 [![Python wheels](https://github.com/greensh16/rusilo/actions/workflows/wheels.yml/badge.svg?branch=main&event=push)](https://github.com/greensh16/rusilo/actions/workflows/wheels.yml)
 [![Python 3.8 to 3.14](https://img.shields.io/badge/Python-3.8%20to%203.14-3776AB?logo=python&logoColor=white)](https://www.sgreen.au/rusilo/python-usage.html)
 
