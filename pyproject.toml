@@ -9,14 +9,13 @@ authors = [
 ]
 description = "A Python library for reading and manipulating Silo files"
 readme = "README.md"
-license = {text = "MIT OR Apache-2.0"}
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-*"]
 keywords = ["silo", "scientific", "data", "hdf5", "simulation"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
-    "License :: OSI Approved :: Apache Software License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.8",
     "Programming Language :: Python :: 3.9",
@@ -52,10 +51,10 @@ docs = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/user/rusilo"
-Repository = "https://github.com/user/rusilo"
-Documentation = "https://github.com/user/rusilo#readme"
-"Bug Tracker" = "https://github.com/user/rusilo/issues"
+Homepage = "https://www.sgreen.au/rusilo/"
+Repository = "https://github.com/greensh16/rusilo"
+Documentation = "https://www.sgreen.au/rusilo/"
+"Bug Tracker" = "https://github.com/greensh16/rusilo/issues"
 
 [tool.maturin]
 bindings = "pyo3"

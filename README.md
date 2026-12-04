@@ -181,6 +181,23 @@ For Read the Docs hosting and pull request previews, connect the repository
 through the Read the Docs GitHub App.
 [Read the Docs setup guide](https://docs.readthedocs.com/platform/stable/reference/git-integration.html)
 
+### Releasing to PyPI
+
+The [release workflow](.github/workflows/release.yml) builds a source
+distribution and CPython wheels for Linux x86-64, Linux ARM64, and macOS Apple
+Silicon. The wheels use the PDB II reader. Build from source with the `ffi`
+feature for HDF5.
+
+Set up a [PyPI Trusted Publisher](https://pypi.org/manage/account/publishing/)
+for project `rusilo`, GitHub owner `greensh16`, repository `rusilo`, workflow
+`release.yml`, and environment `pypi`. For the first release, register it as a
+pending publisher.
+
+Update the version in `Cargo.toml` and refresh `Cargo.lock` before committing.
+Push a matching tag such as `v0.1.0` to build, test, and publish the release.
+Run the workflow manually from the Actions tab to build and test the same
+artifacts without publishing.
+
 ## File support
 
 The default Rust and Python APIs read LLNL Silo PDB II files with IEEE numeric
@@ -232,7 +249,7 @@ with the supplied `BN_grad` data to compare a domain against the native reader.
 
 Licensed under either of
 
- * Apache License, Version 2.0
- * MIT license
+ * [Apache License, Version 2.0](LICENSE-APACHE)
+ * [MIT License](LICENSE-MIT)
 
 at your option.

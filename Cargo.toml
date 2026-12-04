@@ -5,8 +5,8 @@ edition = "2024"
 description = "A Rust library for reading and manipulating Silo files"
 license = "MIT OR Apache-2.0"
 authors = ["Rusilo Contributors"]
-repository = "https://github.com/user/rusilo"
-homepage = "https://github.com/user/rusilo"
+repository = "https://github.com/greensh16/rusilo"
+documentation = "https://www.sgreen.au/rusilo/"
 readme = "README.md"
 include = [
     "/Cargo.toml",
@@ -47,6 +47,7 @@ path = "src/bin/cli.rs"
 default = []
 ffi = ["bindgen", "pkg-config"]
 rusilo-py = ["pyo3"]
+python-abi3 = ["rusilo-py", "pyo3/abi3-py38"]
 
 [dependencies]
 byteorder = "1.5"

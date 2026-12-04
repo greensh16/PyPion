@@ -1,0 +1,120 @@
+name: Publish to PyPI
+
+on:
+  push:
+    tags:
+      - "v[0-9]*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  sdist:
+    name: Validate version and build source distribution
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Check release tag
+        run: |
+          python - <<'PY'
+          import os
+          import tomllib
+
+          with open("Cargo.toml", "rb") as manifest:
+              version = tomllib.load(manifest)["package"]["version"]
+          if os.environ["GITHUB_EVENT_NAME"] == "push":
+              tag = os.environ["GITHUB_REF_NAME"]
+              if tag != f"v{version}":
+                  raise SystemExit(f"Tag {tag} must match Cargo.toml version v{version}")
+          PY
+      - name: Build and test the source distribution
+        run: |
+          python -m pip install 'maturin==1.16.0' twine
+          maturin sdist --out dist
+          python -m twine check --strict dist/*.tar.gz
+          python -m pip install --no-deps dist/*.tar.gz
+          python -c 'from rusilo import SiloFile; SiloFile("tests/fixtures/rectilinear.silo").get_variable("temperature")'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: distribution-source
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  wheels:
+    name: Build wheels on ${{ matrix.runner }}
+    needs: sdist
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            manylinux: "2_28"
+            interpreter: /opt/python/cp312-cp312/bin/python
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            manylinux: "2_28"
+            interpreter: /opt/python/cp312-cp312/bin/python
+          - runner: macos-15
+            target: aarch64-apple-darwin
+            manylinux: "off"
+            interpreter: python
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          maturin-version: v1.16.0
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: >-
+            --locked --release --features python-abi3
+            --interpreter ${{ matrix.interpreter }} --out dist
+      - name: Test installed wheel
+        run: |
+          python -m pip install dist/*-cp38-abi3-*.whl pytest numpy matplotlib astropy
+          python -m pytest python/tests
+      - uses: actions/setup-python@v6
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        with:
+          python-version: "3.8"
+      - name: Smoke test the stable ABI on Python 3.8
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: |
+          python -m pip install --no-deps dist/*-cp38-abi3-*.whl
+          python -c 'from rusilo import SiloFile; SiloFile("tests/fixtures/rectilinear.silo").get_variable("temperature")'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: distribution-${{ matrix.target }}
+          path: dist/*-cp38-abi3-*.whl
+          if-no-files-found: error
+
+  publish:
+    name: Publish to PyPI
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: [sdist, wheels]
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/rusilo/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: distribution-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@release/v1

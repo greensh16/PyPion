@@ -57,5 +57,5 @@ if hasattr(_native, "NativeSiloFile"):
 # Package metadata
 __title__ = "rusilo"
 __description__ = "A Python library for reading and manipulating Silo files"
-__url__ = "https://github.com/user/rusilo"
+__url__ = "https://www.sgreen.au/rusilo/"
 __license__ = "MIT OR Apache-2.0"
