@@ -42,6 +42,15 @@ fn main() {
             .expect("The ffi feature requires LLNL Silo. Install its development files or set SILO_LIB_DIR and SILO_INCLUDE_DIR.");
         include_dirs.extend(library.include_paths);
     }
+
+    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("linux")
+        && env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("gnu")
+    {
+        // Ubuntu's libsiloh5 uses the C++ ABI but omits libstdc++ from its
+        // ELF dependencies. Retain it even with the linker's --as-needed.
+        println!("cargo:rustc-link-arg=-Wl,--push-state,--no-as-needed,-lstdc++,--pop-state");
+    }
+
     if let Some(include_dir) = include_override {
         include_dirs.insert(0, include_dir);
     }
