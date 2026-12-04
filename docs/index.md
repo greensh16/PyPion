@@ -28,3 +28,10 @@ Use this BibTeX entry to cite Rusilo across releases. [Zenodo DOI](https://doi.o
   url = {https://doi.org/10.5281/zenodo.24813036}
 }
 ```
+
+For citation tools that support Citation File Format, use the repository's
+[`CITATION.cff`](https://github.com/greensh16/rusilo/blob/main/CITATION.cff).
+
+## License
+
+Rusilo is licensed under Apache 2.0. [License text](https://github.com/greensh16/rusilo/blob/main/LICENSE)
