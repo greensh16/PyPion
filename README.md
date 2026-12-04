@@ -164,12 +164,17 @@ Build the [documentation](docs/index.md) locally with Sphinx.
 
 ```bash
 python -m pip install -r docs/requirements.txt
-python -m sphinx -b html -W --keep-going docs target/docs
+python -m sphinx -b html -W --keep-going -d target/doctrees docs target/docs
 ```
 
 GitHub Actions checks the build and uploads the HTML as the
-`documentation-html` artifact. To enable hosted docs and pull request
-previews, connect the repository through the Read the Docs GitHub App.
+`documentation-html` artifact. To publish builds from the default branch,
+set **Settings → Pages → Source** to **GitHub Actions**. The
+`github-pages` environment shows the published URL.
+[GitHub Pages setup guide](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+
+For Read the Docs hosting and pull request previews, connect the repository
+through the Read the Docs GitHub App.
 [Read the Docs setup guide](https://docs.readthedocs.com/platform/stable/reference/git-integration.html)
 
 ## File support
