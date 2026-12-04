@@ -1,0 +1,215 @@
+# Rusilo
+
+A Rust library for reading and manipulating Silo files.
+
+Silo is a library for reading and writing a wide variety of scientific data to binary, disk files. This crate provides a Rust interface for working with Silo files.
+
+## Project layout
+
+- [src/](src/) contains the Rust reader, CLI, and Python bindings. [python/rusilo/](python/rusilo/) contains the Python package.
+- [tests/](tests/) and [python/tests/](python/tests/) contain the test suites. The small Silo fixtures live in [tests/fixtures/](tests/fixtures/).
+- [examples/](examples/) contains Rust and Python examples and [earlier experiments](examples/legacy/).
+- [Python usage](docs/python-usage.md) and the [plotting guide](PLOT_USAGE.md) cover the current workflow. Earlier notes live in [docs/archive/](docs/archive/).
+- [slices/](slices/) holds rendered plots, including the [verified BN_grad slices](slices/bn_grad_level00_z_validation/). The local simulation files are in `BN_grad/`.
+
+## Features
+
+- **Library crate**: Core functionality exposed as a library
+- **CLI tool**: Demo application for exploring Silo files
+- **Modular design**: Well-organized module structure
+- **Type-safe**: Rust's type system prevents common errors
+- **Extensible**: Trait-based design for adding new object types
+
+## Library Structure
+
+### Modules
+
+- **`file`**: Main Silo file handling and high-level API
+- **`pdb`**: Low-level PDB (Portable DataBase) interface
+- **`objects`**: Core data objects and structures
+  - **`mesh`**: Computational mesh representations
+  - **`var`**: Scientific variable data
+  - **`material`**: Material properties and species information
+- **`error`**: Error types and handling
+- **`utils`**: Utility functions and helpers
+
+### Core Types
+
+#### `SiloFile`
+The main entry point for working with Silo files. Provides methods to:
+- Open Silo files
+- List available objects (meshes, variables, materials)
+- Read objects by name
+- Access file metadata
+
+#### `ReadableObject` trait
+Common interface for objects that can be read from Silo files:
+- `read_from_pdb()`: Read object from PDB file
+- `name()`: Get object name
+- `object_type()`: Get object type string
+
+#### Core Structs
+- **`Mesh`**: Represents computational grids and geometry
+- **`Variable`**: Contains scientific data fields on meshes
+- **`Material`**: Defines material properties and composition
+- **`Metadata`**: File-level information and metadata
+
+## Usage
+
+### Quick Start
+
+The Rusilo library provides an ergonomic API for reading Silo files:
+
+```rust,no_run
+use rusilo::SiloFile;
+
+// Open a Silo file
+let file = SiloFile::open("data.silo")?;
+
+// List available objects
+let meshes = file.list_meshes();
+let variables = file.list_variables();
+
+// Get specific objects
+let mesh = file.get_mesh(&meshes[0])?;
+let var = file.get_variable(&variables[0])?;
+```
+
+### Complete Example
+
+```rust,no_run
+use rusilo::{ReadableObject, SiloError, SiloFile};
+
+fn main() -> Result<(), SiloError> {
+    // Open a Silo file
+    let silo_file = SiloFile::open("example.silo")?;
+
+    // Get file metadata
+    let metadata = silo_file.metadata();
+    println!("Silo file version: {}", metadata.version());
+
+    // List available meshes and variables
+    let mesh_names = silo_file.list_meshes();
+    println!("Available meshes: {:?}", mesh_names);
+
+    let variable_names = silo_file.list_variables();
+    println!("Available variables: {:?}", variable_names);
+
+    // Get a specific mesh by name
+    if let Some(mesh_name) = mesh_names.first() {
+        let mesh = silo_file.get_mesh(mesh_name)?;
+        println!("Successfully loaded mesh '{}' with {} nodes and {} elements", 
+                 mesh.name(), mesh.num_nodes(), mesh.num_elements());
+    }
+
+    // Get a specific variable by name
+    if let Some(variable_name) = variable_names.first() {
+        let variable = silo_file.get_variable(variable_name)?;
+        println!("Successfully loaded variable '{}' with {} data points", 
+                 variable.name(), variable.len());
+        
+        // Example of accessing variable data
+        if let Some(data) = variable.as_f64_slice() {
+            let min = data.iter().copied().fold(f64::NAN, f64::min);
+            let max = data.iter().copied().fold(f64::NAN, f64::max);
+            println!("  - Min/Max values: [{:.3}, {:.3}]", min, max);
+        }
+    }
+
+    Ok(())
+}
+```
+
+### CLI Usage
+
+```bash
+# Build the CLI tool
+cargo build --bin rusilo-cli
+
+# Run it on a Silo file
+./target/debug/rusilo-cli example.silo
+```
+
+## Development
+
+### Building
+
+```bash
+# Build library
+cargo build
+
+# Build CLI
+cargo build --bin rusilo-cli
+
+# Run tests
+cargo test
+
+# Check code
+cargo check
+```
+
+### Testing
+
+```bash
+# Run all tests
+cargo test
+
+# Run specific tests
+cargo test utils::tests::test_sanitize_object_name
+```
+
+## File support
+
+The default Rust and Python APIs read LLNL Silo PDB II files with IEEE numeric
+data and the project's synthetic PDB format. They report errors when an object
+cannot be decoded. Structured fields and coordinates are returned with the first
+mesh axis varying fastest.
+
+### Read a multiblock field from Python
+
+Install the NumPy extra with `python -m pip install '.[grid]'`.
+
+```python
+import rusilo
+
+silo = rusilo.SiloFile("BN_grad/BN_grad_level00_0000.00474000.silo")
+print(silo.list_multiblock_variables())
+plane = silo.read_slice("Temperature", "z", index=128)
+xy_slice = plane.asarray()[0]             # Read-only NumPy array in the file's dtype
+x_nodes, y_nodes, z_nodes = plane.coordinates()
+region = silo.read_region("Temperature", x=(64, 96), y=(96, 128), z=(120, 136))
+volume = silo.get_multiblock_grid("Temperature").asarray()
+```
+
+The reader assembles scalar fields on conforming rectilinear meshes, removes
+ghost samples using the field's active indices, and checks coverage and shared
+nodes in the selection. It resolves explicit `file:object` references to
+companion PDB II files. Slice and region reads load field payloads from the
+intersecting blocks. Use `get_variable().asarray()` to access a single block
+with its stored layout.
+
+Use `read_refined_slice()` to plot one plane across nested zone-centered levels.
+See the [temperature plotting guide](PLOT_USAGE.md) for the four-level
+`BN_grad` example.
+
+`rusilo.pion` discovers PION snapshots by timestep, reads simulation headers
+directly from PDB II, and plots 2D or 3D outputs in batches. Existing analyses
+can use its `ReadData` class for the legacy array dictionaries. See the
+[PION Python workflow](docs/python-usage.md#pion-snapshots).
+
+The optional `ffi` feature enables `FfiBackedSiloFile` in Rust and
+`NativeSiloFile` in Python. Both can open HDF5 Silo files with an HDF5-enabled
+LLNL libsilo installation. Building requires the libsilo development files
+and libclang. See the [Python build and file support guide](docs/python-usage.md).
+
+Run `cargo test --features ffi --test debug_variable_extraction -- --ignored`
+with the supplied `BN_grad` data to compare a domain against the native reader.
+
+## License
+
+Licensed under either of
+
+ * Apache License, Version 2.0
+ * MIT license
+
+at your option.
