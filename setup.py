@@ -21,7 +21,7 @@ with open("README.md", "r", encoding="utf-8") as fh:
 # Package metadata
 setup(
     name="rusilo",
-    version="0.1.0",
+    version="0.1.1",
     author="Rusilo Contributors",
     author_email="rusilo@example.com",
     description="A Python library for reading and manipulating Silo files",
