@@ -22,4 +22,4 @@ It can assemble multiblock grids, extract slices, and plot PION snapshots.
 
 ## License
 
-Copyright © Rusilo Contributors. Licensed under the [Apache License 2.0](https://github.com/greensh16/rusilo/blob/main/LICENSE).
+Copyright © Sam Green. Licensed under the [Apache License 2.0](https://github.com/greensh16/rusilo/blob/main/LICENSE).
