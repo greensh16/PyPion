@@ -29,7 +29,11 @@ include = [
     "/python/tests/*.py",
     "/plot_temperature_slice.py",
     "/PLOT_USAGE.md",
+    "/docs/conf.py",
+    "/docs/index.md",
+    "/docs/plotting.md",
     "/docs/python-usage.md",
+    "/docs/requirements.txt",
 ]
 
 [lib]

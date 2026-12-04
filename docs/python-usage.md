@@ -232,7 +232,7 @@ For plotting, `plot_2d()` overlays the native 2D grids, `plot_reflected_2d()`
 places two fields on opposite sides of a nonnegative Y half-domain, and
 `plot_slices_3d()` draws XZ and XY with a shared color scale. The plots use
 parsecs on the axes and Myr in the title. The 3D slice positions are supplied
-in the file's centimetres. See the [batch plotting example](../PLOT_USAGE.md#batch-plot-pion-snapshots).
+in the file's centimetres. See the [batch plotting example](plotting.md#batch-plot-pion-snapshots).
 
 ### HDF5 Silo files
 
@@ -254,7 +254,7 @@ mesh = silo.get_mesh("grid")
 
 `NativeSiloFile` exposes the native backend's mesh and variable readers,
 object inventory, and metadata. The selective and multiblock assembly methods
-use the PDB II reader. See the [slice plotting guide](../PLOT_USAGE.md) for
+use the PDB II reader. See the [slice plotting guide](plotting.md) for
 single-plane and refinement examples.
 
 ### Error Handling

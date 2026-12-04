@@ -9,7 +9,7 @@ Silo is a library for reading and writing a wide variety of scientific data to b
 - [src/](src/) contains the Rust reader, CLI, and Python bindings. [python/rusilo/](python/rusilo/) contains the Python package.
 - [tests/](tests/) and [python/tests/](python/tests/) contain the test suites. The small Silo fixtures live in [tests/fixtures/](tests/fixtures/).
 - [examples/](examples/) contains Rust and Python examples and [earlier experiments](examples/legacy/).
-- [Python usage](docs/python-usage.md) and the [plotting guide](PLOT_USAGE.md) cover the current workflow. Earlier notes live in [docs/archive/](docs/archive/).
+- [Python usage](docs/python-usage.md) and the [plotting guide](docs/plotting.md) cover the current workflow. Earlier notes live in [docs/archive/](docs/archive/).
 - [slices/](slices/) holds rendered plots, including the [verified BN_grad slices](slices/bn_grad_level00_z_validation/). The local simulation files are in `BN_grad/`.
 
 ## Features
@@ -158,6 +158,20 @@ cargo test
 cargo test utils::tests::test_sanitize_object_name
 ```
 
+### Documentation
+
+Build the [documentation](docs/index.md) locally with Sphinx.
+
+```bash
+python -m pip install -r docs/requirements.txt
+python -m sphinx -b html -W --keep-going docs target/docs
+```
+
+GitHub Actions checks the build and uploads the HTML as the
+`documentation-html` artifact. To enable hosted docs and pull request
+previews, connect the repository through the Read the Docs GitHub App.
+[Read the Docs setup guide](https://docs.readthedocs.com/platform/stable/reference/git-integration.html)
+
 ## File support
 
 The default Rust and Python APIs read LLNL Silo PDB II files with IEEE numeric
@@ -189,7 +203,7 @@ intersecting blocks. Use `get_variable().asarray()` to access a single block
 with its stored layout.
 
 Use `read_refined_slice()` to plot one plane across nested zone-centered levels.
-See the [temperature plotting guide](PLOT_USAGE.md) for the four-level
+See the [temperature plotting guide](docs/plotting.md) for the four-level
 `BN_grad` example.
 
 `rusilo.pion` discovers PION snapshots by timestep, reads simulation headers
