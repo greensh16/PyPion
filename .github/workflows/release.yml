@@ -126,12 +126,44 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Publish release notes
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: distribution-*
+          path: dist
+          merge-multiple: true
+      - name: Publish release notes and distributions
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+          shopt -s nullglob
+          wheels=(dist/*.whl)
+          source_archives=(dist/*.tar.gz)
+          if (( ${#wheels[@]} == 0 || ${#source_archives[@]} != 1 )); then
+            echo "::error::Expected wheels and one source archive in dist/"
+            exit 1
+          fi
+          assets=("${wheels[@]}" "${source_archives[@]}")
+
+          if uploaded_assets=$(gh release view "$GITHUB_REF_NAME" --json assets \
+            --jq '.assets[] | [.name, (.digest // "missing")] | @tsv' 2>/dev/null); then
+            missing_assets=()
+            for asset in "${assets[@]}"; do
+              name=${asset##*/}
+              uploaded_digest=$(awk -F '\t' -v name="$name" '$1 == name {print $2}' <<< "$uploaded_assets")
+              if [[ -z "$uploaded_digest" ]]; then
+                missing_assets+=("$asset")
+                continue
+              fi
+              checksum=$(sha256sum "$asset")
+              if [[ "$uploaded_digest" != "sha256:${checksum%% *}" ]]; then
+                echo "::error::Existing release asset $name differs from the build artifact"
+                exit 1
+              fi
+            done
+            if (( ${#missing_assets[@]} > 0 )); then
+              gh release upload "$GITHUB_REF_NAME" "${missing_assets[@]}"
+            fi
             exit 0
           fi
 
@@ -141,7 +173,7 @@ jobs:
             release_flags+=(--prerelease)
           fi
 
-          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes \
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --generate-notes \
             --title "$GITHUB_REF_NAME" \
             --notes '[Rusilo on PyPI](https://pypi.org/project/rusilo/) · [Documentation](https://www.sgreen.au/rusilo/)' \
             "${release_flags[@]}"

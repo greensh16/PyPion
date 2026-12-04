@@ -206,8 +206,9 @@ pending publisher.
 Update the version in `Cargo.toml` and refresh `Cargo.lock` before committing.
 Push a matching tag such as `v0.2.0` to build, test, and publish to PyPI.
 After the upload succeeds, the workflow creates a GitHub release for the same
-tag with GitHub-generated release notes. Run the workflow manually from the
-Actions tab for a build and test dry run.
+tag with generated release notes and attaches the same wheels and source
+archive. Run the workflow manually from the Actions tab for a build and test
+dry run.
 
 ## File support
 
