@@ -258,11 +258,19 @@ and libclang. See the [Python build and file support guide](docs/python-usage.md
 Run `cargo test --features ffi --test debug_variable_extraction -- --ignored`
 with the supplied `BN_grad` data to compare a domain against the native reader.
 
+## Citation
+
+Use this BibTeX entry to cite Rusilo across releases. [Zenodo DOI](https://doi.org/10.5281/zenodo.24813036)
+
+```bibtex
+@software{green_rusilo,
+  author = {Green, Sam},
+  title = {{Rusilo}},
+  doi = {10.5281/zenodo.24813036},
+  url = {https://doi.org/10.5281/zenodo.24813036}
+}
+```
+
 ## License
 
-Licensed under either of
-
- * [Apache License, Version 2.0](LICENSE-APACHE)
- * [MIT License](LICENSE-MIT)
-
-at your option.
+Copyright © Rusilo Contributors. Licensed under the [Apache License 2.0](LICENSE).

@@ -3,7 +3,7 @@ name = "rusilo"
 version = "0.1.1"
 edition = "2024"
 description = "A Rust library for reading and manipulating Silo files"
-license = "MIT OR Apache-2.0"
+license = "Apache-2.0"
 authors = ["Rusilo Contributors"]
 repository = "https://github.com/greensh16/rusilo"
 documentation = "https://www.sgreen.au/rusilo/"
@@ -12,7 +12,7 @@ include = [
     "/Cargo.toml",
     "/Cargo.lock",
     "/README.md",
-    "/LICENSE*",
+    "/LICENSE",
     "/build.rs",
     "/wrapper.h",
     "/src/**/*.rs",

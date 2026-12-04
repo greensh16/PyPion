@@ -37,8 +37,6 @@ setup(
         "Development Status :: 3 - Alpha",
         "Intended Audience :: Developers",
         "Intended Audience :: Science/Research",
-        "License :: OSI Approved :: MIT License",
-        "License :: OSI Approved :: Apache Software License",
         "Operating System :: OS Independent",
         "Programming Language :: Python :: 3",
         "Programming Language :: Python :: 3.8",
@@ -85,7 +83,7 @@ setup(
         ],
     },
     zip_safe=False,
-    license="MIT OR Apache-2.0",
+    license="Apache-2.0",
     keywords=["silo", "scientific", "data", "hdf5", "simulation"],
     include_package_data=True,
     package_data={

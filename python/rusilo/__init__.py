@@ -58,4 +58,4 @@ if hasattr(_native, "NativeSiloFile"):
 __title__ = "rusilo"
 __description__ = "A Python library for reading and manipulating Silo files"
 __url__ = "https://www.sgreen.au/rusilo/"
-__license__ = "MIT OR Apache-2.0"
+__license__ = "Apache-2.0"

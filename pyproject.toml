@@ -9,8 +9,8 @@ authors = [
 ]
 description = "A Python library for reading and manipulating Silo files"
 readme = "README.md"
-license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-*"]
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 keywords = ["silo", "scientific", "data", "hdf5", "simulation"]
 classifiers = [
     "Development Status :: 3 - Alpha",
