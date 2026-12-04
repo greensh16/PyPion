@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use Rusilo in your research, please cite it using the metadata below."
+title: Rusilo
+type: software
+authors:
+  - given-names: Sam
+    family-names: Green
+    affiliation: UNSW
+doi: "10.5281/zenodo.24813036"
+repository-code: "https://github.com/greensh16/rusilo"
+url: "https://www.sgreen.au/rusilo/"
