@@ -31,8 +31,10 @@ include = [
     "/PLOT_USAGE.md",
     "/docs/conf.py",
     "/docs/index.md",
+    "/docs/quickstart.md",
     "/docs/plotting.md",
     "/docs/python-usage.md",
+    "/docs/rust-usage.md",
     "/docs/requirements.txt",
 ]
 

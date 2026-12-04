@@ -115,7 +115,7 @@ impl Material {
 
     /// Gets the volume fractions.
     ///
-    /// Returns a 2D array where volume_fractions[i][j] is the fraction
+    /// Returns a 2D array where `volume_fractions[i][j]` is the fraction
     /// of material i in zone j.
     pub fn volume_fractions(&self) -> &Vec<Vec<f64>> {
         &self.volume_fractions

@@ -53,6 +53,9 @@ Use these steps to build from a repository checkout.
 
 ## Usage
 
+The [Python quickstart](quickstart.md) walks through a complete read and plot
+with a downloadable sample.
+
 ### Basic Example
 
 ```python
@@ -296,6 +299,7 @@ except KeyError as exc:
 | `file_path` | Get the file path (property) |
 | `list_meshes()` | List all mesh names |
 | `list_variables()` | List all variable names |
+| `list_multiblock_variables()` | List multiblock field names for grid reads |
 | `list_materials()` | List all material names |
 | `get_mesh(name)` | Get a mesh by name |
 | `get_variable(name)` | Get a variable by name |
@@ -343,6 +347,21 @@ except KeyError as exc:
 | `raw_data()` | Get data in original type |
 | `is_empty()` | Check if variable has no data |
 | `validate()` | Validate variable data |
+
+### RectilinearGrid
+
+`get_multiblock_grid()`, `read_slice()`, and `read_region()` return a
+`RectilinearGrid`.
+
+| Property or method | Description |
+|---|---|
+| `shape` | Active sample counts in `(z, y, x)` order |
+| `centering` | Field centering, typically `"node"` or `"zone"` |
+| `units` | Field units if recorded in the file |
+| `data_type` | Result dtype, promoted to float64 when block types differ |
+| `coordinates()` | Nodal coordinates in `(x, y, z)` order |
+| `asarray()` | Read-only NumPy array in the result dtype |
+| `data()` | Read-only float64 NumPy array |
 
 ## Testing
 

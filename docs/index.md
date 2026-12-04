@@ -12,8 +12,10 @@ pip install rusilo
 ```{toctree}
 :maxdepth: 2
 
+quickstart
 python-usage
 plotting
+rust-usage
 ```
 
 ## Citation
