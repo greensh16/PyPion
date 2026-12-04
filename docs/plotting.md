@@ -1,10 +1,11 @@
 # Plotting Silo and PION data
 
-`plot_temperature_slice.py` is a Python script that extracts temperature (or other variable) data from Silo files using the rusilo Python bindings and creates 2D slice visualizations using matplotlib.
+Use the repository's [`plot_temperature_slice.py`](https://github.com/greensh16/rusilo/blob/main/plot_temperature_slice.py)
+script to plot 2D slices of temperature or other fields from Silo files.
 
 ## Requirements
 
-Install the plotting extra with `python -m pip install '.[plot]'`.
+Install the plotting extra with `pip install 'rusilo[plot]'`.
 
 ## Basic Usage
 
@@ -71,7 +72,8 @@ for the colorbar.
 
 ## Batch plot PION snapshots
 
-With the PION extra installed, generate one PNG per discovered timestep.
+Install the PION extra with `pip install 'rusilo[pion]'` to generate one PNG per
+discovered timestep.
 For 3D data the command draws XZ and XY panels with one color scale.
 
 ```bash

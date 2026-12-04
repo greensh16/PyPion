@@ -1,12 +1,22 @@
 # Rusilo
 
 [![Documentation](https://img.shields.io/badge/docs-live-blue)](https://www.sgreen.au/rusilo/)
+[![PyPI version](https://img.shields.io/pypi/v/rusilo?logo=pypi&label=PyPI&pypiBaseUrl=https%3A%2F%2Fpypi.org)](https://pypi.org/project/rusilo/)
 [![Python wheels](https://github.com/greensh16/rusilo/actions/workflows/wheels.yml/badge.svg?branch=main&event=push)](https://github.com/greensh16/rusilo/actions/workflows/wheels.yml)
 [![Python 3.8 to 3.14](https://img.shields.io/badge/Python-3.8%20to%203.14-3776AB?logo=python&logoColor=white)](https://www.sgreen.au/rusilo/python-usage.html)
 
 A Rust library for reading and manipulating Silo files.
 
 Silo is a library for reading and writing a wide variety of scientific data to binary, disk files. This crate provides a Rust interface for working with Silo files.
+
+## Install for Python
+
+```bash
+pip install rusilo
+```
+
+See the [Python installation guide](docs/python-usage.md#installation) for
+optional dependencies and source builds.
 
 ## Project layout
 
@@ -207,7 +217,7 @@ mesh axis varying fastest.
 
 ### Read a multiblock field from Python
 
-Install the NumPy extra with `python -m pip install '.[grid]'`.
+Install the NumPy extra with `pip install 'rusilo[grid]'`.
 
 ```python
 import rusilo

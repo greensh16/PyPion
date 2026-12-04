@@ -1,10 +1,21 @@
 # Rusilo Python Bindings
 
-The Python bindings support CPython 3.8 through 3.14. The wheel workflow builds
-and tests macOS and Linux wheels on CPython 3.12 through 3.14, and checks the
-minimum Python version on Linux.
+## Installation
+
+Use CPython 3.8 through 3.14. [Rusilo on PyPI](https://pypi.org/project/rusilo/)
+
+```bash
+pip install rusilo
+```
+
+PyPI provides wheels for Apple Silicon macOS, Linux x86-64, and Linux ARM64.
+If no wheel is compatible, pip attempts a source build, which requires a Rust
+toolchain.
+For HDF5 support, see [HDF5 Silo files](#hdf5-silo-files).
 
 ## Building the Python Extension
+
+Use these steps to build from a repository checkout.
 
 ### Method 1: Using Maturin (Recommended)
 
@@ -47,8 +58,8 @@ minimum Python version on Linux.
 ```python
 import rusilo
 
-# Open the bundled single-block fixture from the project directory.
-silo_file = rusilo.SiloFile("tests/fixtures/rectilinear.silo")
+# Replace data.silo with the path to your Silo file.
+silo_file = rusilo.SiloFile("data.silo")
 
 # Get file information
 print(f"File: {silo_file.file_path}")
@@ -152,7 +163,7 @@ if var.min_value is not None:
 
 ### Multiblock grids
 
-Install NumPy with `python -m pip install '.[grid]'`.
+Install the NumPy extra with `pip install 'rusilo[grid]'`.
 
 ```python
 silo = rusilo.SiloFile("BN_grad/BN_grad_level00_0000.00474000.silo")
@@ -190,7 +201,7 @@ subvolume = silo.read_region("Temperature", x=(64, 96), y=(80, 120), z=(110, 138
 
 ### PION snapshots
 
-Install the PION extra with `python -m pip install '.[pion]'` for NumPy,
+Install the PION extra with `pip install 'rusilo[pion]'` for NumPy,
 Matplotlib, and the legacy Astropy time quantity. Snapshot discovery and
 header access work with the base installation.
 
@@ -380,7 +391,7 @@ To work on the Python bindings:
 ### Common Issues
 
 1. **ImportError: No module named 'rusilo'**
-   - Make sure you've built the extension: `maturin develop --features rusilo-py`
+   - Run `python -m pip install rusilo` with the interpreter that runs your script.
 
 2. **Build errors**
    - Ensure you have Rust installed: `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
@@ -390,7 +401,7 @@ To work on the Python bindings:
    - Install build dependencies: `pip install maturin setuptools-rust`
 
 4. **PyO3 version issues**
-   - Make sure you're using a compatible Python version (3.8+)
+   - Use CPython 3.8 through 3.14.
    - Try rebuilding: `maturin develop --features rusilo-py --force`
 
 ### Platform-Specific Notes
