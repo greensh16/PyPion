@@ -191,7 +191,7 @@ For Read the Docs hosting and pull request previews, connect the repository
 through the Read the Docs GitHub App.
 [Read the Docs setup guide](https://docs.readthedocs.com/platform/stable/reference/git-integration.html)
 
-### Releasing to PyPI
+### Publishing releases
 
 The [release workflow](.github/workflows/release.yml) builds a source
 distribution and CPython wheels for Linux x86-64, Linux ARM64, and macOS Apple
@@ -204,9 +204,10 @@ for project `rusilo`, GitHub owner `greensh16`, repository `rusilo`, workflow
 pending publisher.
 
 Update the version in `Cargo.toml` and refresh `Cargo.lock` before committing.
-Push a matching tag such as `v0.1.0` to build, test, and publish the release.
-Run the workflow manually from the Actions tab to build and test the same
-artifacts without publishing.
+Push a matching tag such as `v0.2.0` to build, test, and publish to PyPI.
+After the upload succeeds, the workflow creates a GitHub release for the same
+tag with GitHub-generated release notes. Run the workflow manually from the
+Actions tab for a build and test dry run.
 
 ## File support
 
