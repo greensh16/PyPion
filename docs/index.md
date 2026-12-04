@@ -16,6 +16,7 @@ quickstart
 python-usage
 plotting
 rust-usage
+development
 ```
 
 ## Citation

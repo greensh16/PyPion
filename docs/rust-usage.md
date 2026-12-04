@@ -1,7 +1,8 @@
 # Rust library and CLI
 
-Use a Rust toolchain that supports edition 2024. The default build reads
-PDB II Silo files through `SiloFile`.
+Use a Rust toolchain that supports edition 2024. The default `SiloFile`
+reader supports LLNL Silo PDB II files with IEEE numeric data and the
+project's synthetic PDB format.
 
 ## Inspect a file from the command line
 
