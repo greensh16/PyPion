@@ -1,36 +1,98 @@
-# Python Library for PION
-Created - 26|08|2019,
-Modified - 31|05|2022
+# pypion: Python library for PION
 
-Welcome to the Python Library that does post-processing on the .Silo simulation data files outputted from PION. The library works on nested-grid and uniform-grid, and 3D and 2D Silo files.
+Reads and plots the Silo snapshot files written by
+[PION](https://gitlab.git.nrw/jmackey1/pion-dev), on uniform and nested
+grids in 1D, 2D and 3D: both the current layout (all levels of a snapshot
+in one set of files, PION 3.0.0-dev.2 and later) and the older one (one file
+per level).
 
-The relevant files can be found in src/pypion. You can use PlotData.py as a test script, it can call a 2D and a 3D function from PlottingClasses.py. See comments insted the python script on how to use it and change for your needs.
+Versions 2.0.0 and 2.0.1 were released as `pion-reader` on PyPI, with the
+module renamed to `pion_reader`.  From 2.1.0 the package is `pypion` again,
+and so is the module: replace `pion_reader` by `pypion` in your imports.
+(pion-reader 2.0.2 only installs pypion, plus a module `pion_reader` that
+imports pypion's modules under the old name, with a deprecation warning.)
 
-# Install via pip:
+The source is in `src/pypion`, example plotting scripts are in
+`examples/`, and `tests/` reads PION snapshots of both layouts
+(`pytest tests`).
 
-You can now install PyPion via PyPi:
+```python
+from pypion.ReadData import ReadData
+data = ReadData("MyRun_0000.00000100.silo")    # all levels of a snapshot
+rho = data.get_2Darray("Density")              # one array per level
+```
 
-* Just run `python3 -m pip install pypion`
+# Installation
 
-In some cases you may need to use `sudo` or install pip with: `sudo apt install python3-pip`
+pypion is installed from PyPI with `pip`, but it also needs the python
+module of the [Silo library](https://github.com/LLNL/Silo), which is not on
+PyPI and has to be compiled.  The script `src/silo/install_silo.sh` in this
+repository does this.
 
-*Note: This is still in testing phase so errors may occur when installing. Please report problems to green@cp.dias.ie
+Recent Linux distributions and Homebrew do not allow `pip install` into the
+system python, so install pypion in a virtual environment.
 
-# Install Silo package for python3:
+## 1. Install the build tools
 
-The install script for Silo can be found at /src/silo/ in this repository. Please download it to ~/.local/silo on your computer and install it there using `bash install_silo.sh` 
+* Debian/Ubuntu:
+  ```bash
+  sudo apt install build-essential cmake wget python3-dev python3-venv
+  ```
+* MacOS: install the Apple command-line tools (`xcode-select --install`) and
+  [Homebrew](https://brew.sh/), then
+  ```bash
+  brew install python3 cmake wget
+  ```
 
-# Info on how to get started
+## 2. Create a virtual environment and install pypion
 
-* Example usage can be found at: [https://www.pion.ie/docs/python.html](https://www.pion.ie/docs/python.html)
+```bash
+python3 -m venv ~/pion-venv
+source ~/pion-venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install pypion          # or "pypion[yt]" with yt
+```
 
-* Check out the [Wiki](https://git.dias.ie/compastro/pion_python/-/wikis/home) for more detailed usage.
+## 3. Compile and install Silo with its python module
 
-* How to use the PyPion docker image at: [https://www.pion.ie/docs/python.html](https://www.pion.ie/docs/python.html)
+With the virtual environment still active, run the install script in an empty
+directory (it downloads and compiles Silo there; you can delete the directory
+afterwards):
 
+```bash
+git clone https://github.com/greensh16/PyPion.git ~/PyPion
+mkdir -p ~/.cache/silo-build && cd ~/.cache/silo-build
+bash ~/PyPion/src/silo/install_silo.sh
+```
 
-# Developers/Maintainers:
+This installs Silo in `~/.local/silo` (set `SILO_PREFIX` to change this), and
+adds a file `silo_local.pth` to the virtual environment so that `import Silo`
+works.  The python module only works with the python version it was compiled
+for, so if you upgrade python or create a new virtual environment, run the
+script again.
 
-* Samuel Green - green@cp.dias.ie
+On Apple Silicon Macs, make sure that Homebrew, python and the terminal are
+all native (`arm64`), not running under Rosetta.
+
+## 4. Check the installation
+
+```bash
+python -c "import Silo; from pypion.ReadData import ReadData; print(Silo.__file__)"
+```
+
+Activate the virtual environment (`source ~/pion-venv/bin/activate`) every
+time you open a new terminal to use pypion.
+
+# Documentation
+
+Installation and usage are also described in the PION documentation:
+https://pion-docs-dev.readthedocs.io/en/latest/python.html
+
+Developers: see `doc/dev.md`; format the code with `tools/format.sh`
+(yapf) before committing.
+
+# Developers/Maintainers
+
+* Samuel Green
 * Jonathan Mackey
-
+* Arun Mathew
