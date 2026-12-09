@@ -3,8 +3,8 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pion-reader"
-version = "2.0.1"
+name = "pypion"
+version = "2.1.0"
 description = "Read and plot the Silo snapshot files of the PION (radiation-)MHD code"
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -19,7 +19,7 @@ classifiers = [
     "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering :: Astronomy",
 ]
-keywords = ["pion", "pypion", "silo", "visualisation", "computational fluid dynamics"]
+keywords = ["pion", "pion-reader", "silo", "visualisation", "computational fluid dynamics"]
 requires-python = ">=3.9"
 dependencies = [
     "numpy",
@@ -32,10 +32,10 @@ dependencies = [
 yt = ["yt >= 4.4.0"]
 
 [project.urls]
-Homepage = "https://github.com/jmackey-astro/PyPion-dev"
+Homepage = "https://github.com/greensh16/PyPion"
 Documentation = "https://pion-docs-dev.readthedocs.io/en/latest/python.html"
-Issues = "https://github.com/jmackey-astro/PyPion-dev/issues"
+Issues = "https://github.com/greensh16/PyPion/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["pion_reader*"]
+include = ["pypion*", "pion_reader*"]

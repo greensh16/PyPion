@@ -1,4 +1,4 @@
-from pion_reader.example_plots_yt import yt_example_plots
+from pypion.example_plots_yt import yt_example_plots
 
 ytp = yt_example_plots("/mnt/massive-stars/data/wr140/mide-n128/",
                        "wr140_mhd_compton_mide_d3l7n128", "img",

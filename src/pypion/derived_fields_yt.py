@@ -567,7 +567,7 @@ class derived_fields():
 # and the input tables should be read from the file xray-table.txt
 #
 # Inputs:
-# - data: pion_reader ReadData class
+# - data: pypion ReadData class
 # - log_t: array of temperature values for interpolation
 # - l001: emissivity at E>0.1 keV in erg*cm3/s
 # - similarly for other inputs with different energy threshold

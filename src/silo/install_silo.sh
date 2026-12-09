@@ -1,7 +1,7 @@
 #!/bin/bash
 #
 # Download, compile and install the Silo library (https://github.com/LLNL/Silo)
-# with its python module (Silo.so), which pion-reader uses to read PION snapshots.
+# with its python module (Silo.so), which pypion uses to read PION snapshots.
 #
 # Authors: Jonathan Mackey, Harpreet Dhanoa, Sam Green
 #
@@ -14,7 +14,7 @@
 # Usage (run it in an empty directory; it downloads and builds Silo there):
 #   source ~/pion-venv/bin/activate      (recommended, see README.md)
 #   mkdir -p ~/.cache/silo-build && cd ~/.cache/silo-build
-#   bash /path/to/PyPion-dev/src/silo/install_silo.sh
+#   bash /path/to/PyPion/src/silo/install_silo.sh
 #
 # Optional environment variables to override defaults:
 #   SILO_VER=4.12.1                 Silo version to download

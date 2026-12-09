@@ -1,4 +1,4 @@
-from pion_reader.example_plots_yt import yt_example_plots
+from pypion.example_plots_yt import yt_example_plots
 
 ytp = yt_example_plots(
     "/home/tony/Desktop/multi-ion-bowshock/sim-output/silo/",

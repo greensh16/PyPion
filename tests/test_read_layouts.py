@@ -22,7 +22,7 @@ import os
 import numpy as np
 import pytest
 
-from pion_reader.ReadData import ReadData
+from pypion.ReadData import ReadData
 
 DATA = os.path.join(os.path.dirname(__file__), "data")
 GET = {1: "get_1Darray", 2: "get_2Darray", 3: "get_3Darray"}
