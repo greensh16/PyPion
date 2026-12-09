@@ -38,4 +38,4 @@ Issues = "https://github.com/greensh16/PyPion/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["pypion*", "pion_reader*"]
+include = ["pypion*"]

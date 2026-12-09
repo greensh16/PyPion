@@ -55,5 +55,7 @@ To make a release:
 
 Versions 2.0.0 and 2.0.1 were released as `pion-reader` (module
 `pion_reader`) from the fork https://github.com/jmackey-astro/PyPion-dev.
-The package `src/pion_reader` keeps that module name working: it imports
-`pion_reader.X` as `pypion.X`.
+Its last version, 2.0.2, depends on pypion and contains only a module
+`pion_reader` that imports `pion_reader.X` as `pypion.X`.  pypion itself
+must not contain `pion_reader`: pip would delete it when it upgrades
+pion-reader 2.0.1 to 2.0.2.

@@ -8,9 +8,9 @@ per level).
 
 Versions 2.0.0 and 2.0.1 were released as `pion-reader` on PyPI, with the
 module renamed to `pion_reader`.  From 2.1.0 the package is `pypion` again,
-and so is the module; `import pion_reader` still works (with a deprecation
-warning), but new scripts should import `pypion`.  If you have pion-reader
-installed, uninstall it first (`pip uninstall pion-reader`).
+and so is the module: replace `pion_reader` by `pypion` in your imports.
+(pion-reader 2.0.2 only installs pypion, plus a module `pion_reader` that
+imports pypion's modules under the old name, with a deprecation warning.)
 
 The source is in `src/pypion`, example plotting scripts are in
 `examples/`, and `tests/` reads PION snapshots of both layouts
