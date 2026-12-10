@@ -26,6 +26,20 @@ python -m build
 python -m twine check dist/*
 ```
 
+## Build the documentation
+
+From the repository root, install the documentation dependencies and build
+the HTML pages.
+
+```bash
+python -m pip install -r doc/requirements.txt
+python -m sphinx -b html -W --keep-going -d build/docs-doctrees doc build/docs
+```
+
+Open `build/docs/index.html` to preview the result. The Documentation
+workflow runs the same build for documentation changes and attaches the
+HTML to the workflow run.
+
 ## Publish a release from a tag
 
 1. Update `version` in `pyproject.toml` and merge the release commit to
