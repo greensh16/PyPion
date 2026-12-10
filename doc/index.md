@@ -1,40 +1,33 @@
 # PyPion
 
-PyPion reads and plots simulation snapshots from
-[PION](https://gitlab.git.nrw/jmackey1/pion-dev) on uniform and nested grids
-in 1D, 2D, and 3D.
+PyPion reads and plots [PION](https://gitlab.git.nrw/jmackey1/pion-dev)
+simulation snapshots stored in Silo. It handles uniform and nested grids in
+1D, 2D, and 3D. Each refinement level is returned as a NumPy grid with
+physical bounds.
 
-## Read a snapshot
+Start with the [quickstart](quickstart.md) to read a real split snapshot with
+Rusilo. Use the [installation guide](installation.md) to choose a backend
+for your files and tools.
 
-Install the Rusilo extra to read PDB II snapshots without building C Silo.
+~~~{toctree}
+:maxdepth: 2
 
-```bash
-python -m pip install 'pypion[rusilo]'
-```
-
-```python
-from pypion.ReadData import ReadData
-
-reader = ReadData("MyRun_0000.00000100.silo", backend="rusilo")
-try:
-    density = reader.get_2Darray("Density")
-finally:
-    reader.close()
-
-coarsest_grid = density["data"][0]
-```
-
-For format 1, pass the level files in order from coarsest to finest. For
-format 2, pass the primary file and keep any companion files beside it.
-The result contains one array and its physical extents per level.
-
-For HDF5 snapshots, use the
-[default C Silo backend](https://github.com/greensh16/PyPion#install-the-default-c-silo-backend).
-For plotting and analysis examples, see the
-[PION Python guide](https://pion-docs-dev.readthedocs.io/en/latest/python.html).
-
-```{toctree}
-:maxdepth: 1
-
+installation
+quickstart
+reading
+plotting
+analysis
+api
 dev
-```
+~~~
+
+## Cite PyPion
+
+Use the citation information for the version you ran. The repository
+provides a [citation file](https://github.com/greensh16/PyPion/blob/master/CITATION.cff)
+with the authors and the DOI for the
+[archived v2.1.0 release](https://doi.org/10.5281/zenodo.25028060).
+
+[Source code and issues](https://github.com/greensh16/PyPion) ·
+[PyPion on PyPI](https://pypi.org/project/pypion/) ·
+[PION documentation](https://pion-docs-dev.readthedocs.io/en/latest/)

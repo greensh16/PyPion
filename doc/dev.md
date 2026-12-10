@@ -13,10 +13,18 @@ cd PyPion/
 python -m pip install -e .          # or -e ".[yt]" to include yt
 ```
 
-The Silo python module is installed separately, see README.md.
+Install [C Silo](installation.md#install-the-default-c-silo-backend) for
+the default reader and fixture tests. To exercise the Rusilo and yt paths
+as well, run the test suite with both extras installed.
 
-Run the tests with `pytest tests` (needs the Silo module), and format the
-code with `tools/format.sh` (yapf) before committing.
+~~~bash
+python -m pip install -e '.[rusilo,yt]' pytest
+MPLBACKEND=Agg python -m pytest tests
+~~~
+
+The fixture tests cover both layouts, including split format 2 snapshots
+in 1D, 2D, and 3D. Format Python code with `tools/format.sh` (yapf)
+before committing.
 
 To build the package files locally (as the release workflow does):
 

@@ -1,0 +1,68 @@
+# API reference
+
+## Snapshot readers
+
+Import `ReadData` from `pypion.ReadData` and `OpenData` from `pypion`.
+Both take `(files, *, backend="silo")`. `files` is a primary filename,
+a path-like object, or a sequence of level filenames as described in
+[Reading snapshots](reading.md). Use `backend="rusilo"` with the Rusilo
+extra for PDB II snapshots.
+
+`ReadData` inherits the header and file operations from `OpenData`.
+
+| Method or attribute | Result or effect |
+| --- | --- |
+| `format` | PION snapshot layout number. |
+| `get_1Darray(param)`, `get_2Darray(param)`, `get_3Darray(param)` | Read a case-sensitive field and return a dictionary of per-level NumPy arrays, extents, and time. |
+| `open(level)` | Select a zero-based refinement level for header reads. |
+| `close()` | Close the snapshot. Arrays already returned remain usable. |
+| `sim_time()` | Simulation time as an Astropy quantity in seconds. |
+| `cycle()` | Simulation cycle stored in the header. |
+| `ndim()`, `ngrid()` | Grid rank and grid sizes in coordinate order. |
+| `nlevels()`, `nlevels_to_read()` | Number of levels declared by the snapshot and number available from the supplied inputs. |
+| `nproc()`, `dom_size()` | Simulation MPI process count and grid decomposition as `DomSize` and `Ndom`. |
+| `xmin()`, `xmax()` | Bounds of the simulation domain. |
+| `level_min()`, `level_max()` | Bounds of the current refinement level. |
+| `xmin_all()`, `xmax_all()` | Bounds across the refinement levels. Supply all level files for format 1. |
+| `level_dir()` | Data directory for the selected level within the Silo file. |
+| `header_info()`, `variable(par)`, `parameter(data)` | Low-level C Silo operations for the current table of contents, values in the current directory, and per-domain arrays with minimum extents. |
+
+See [array axes and units](reading.md#fields-axes-and-units) for the
+dictionary keys, axis order, and time units.
+
+## Snapshot catalog
+
+Import `batch_silos` from `pypion`. It requires C Silo.
+
+~~~python
+batch_silos(dir, filebase, start_time=None, finish_time=None,
+            time_unit=None, out_frequency=None)
+~~~
+
+Returns a list of snapshots, each represented by its list of primary
+files. `filebase` is the filename prefix, such as `snap` for
+`snap_0000.00000000.silo`. See [time range selection](reading.md#catalog-a-time-series).
+
+## Plotting
+
+Import the classes from `pypion.Plotting_Classes` and construct them
+with the same inputs as `ReadData`. The methods below add axes to the
+supplied Matplotlib figure and return that figure.
+
+| Method | Inputs and output |
+| --- | --- |
+| `Plotting2d.plotsilo_2d(lim_min, lim_max, fig, var1, var2)` | Two reflected panels. Give the view bounds as Astropy quantities in parsecs and each field as `[field, vmax, vmin, cmap, scale]`. Use `"log"` for base-10 values and give the limits on the log scale. |
+| `Plotting2d.plot2d_1(param, Fig, var1)` | One log-scale field from `param`, with the helper's preset colour limits. |
+| `Plotting3d.XZXYslice(param, Fig, var1)` | XZ and XY cuts of `param` using the integer at `var1[5]`. The XY panel uses `var1[1:4]` for maximum, minimum, and colormap. Both panels log-transform the data. |
+
+## yt and chemistry
+
+These interfaces use C Silo. The yt adapter also requires the `yt`
+extra, as described in [Analysis with yt and chemistry metadata](analysis.md).
+
+| Import | Method | Result |
+| --- | --- | --- |
+| `from pypion.pion2yt import pion2yt` | `make_snapshots(data_path, file_base)` | Catalog of primary filenames in timestep order. Iterate it one snapshot at a time. |
+| `from pypion.pion2yt import pion2yt` | `get_ds(filename, quantities=["density"], **kwargs)` | A yt dataset for one 2D or 3D snapshot. |
+| `from pypion import microphysics` | `load_chemistry()` | Populates the reader's `chemistry_container` from the supplied snapshot. |
+| `from pypion import microphysics` | `get_elements()`, `get_chemical_tracers()` | Elements and grouped tracer names from loaded chemistry metadata. |
