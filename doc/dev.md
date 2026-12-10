@@ -37,8 +37,8 @@ python -m sphinx -b html -W --keep-going -d build/docs-doctrees doc build/docs
 ```
 
 Open `build/docs/index.html` to preview the result. The Documentation
-workflow runs the same build for documentation changes and attaches the
-HTML to the workflow run.
+workflow builds the HTML for documentation changes and attaches a preview.
+Builds from the default branch publish to [GitHub Pages](https://www.sgreen.au/PyPion/).
 
 ## Publish a release from a tag
 

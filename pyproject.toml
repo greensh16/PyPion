@@ -34,7 +34,7 @@ yt = ["yt >= 4.4.0"]
 
 [project.urls]
 Homepage = "https://github.com/greensh16/PyPion"
-Documentation = "https://pion-docs-dev.readthedocs.io/en/latest/python.html"
+Documentation = "https://www.sgreen.au/PyPion/"
 Issues = "https://github.com/greensh16/PyPion/issues"
 
 [tool.setuptools.packages.find]
