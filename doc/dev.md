@@ -26,32 +26,31 @@ python -m build
 python -m twine check dist/*
 ```
 
-## Releases on PyPI
+## Publish a release from a tag
 
-Releases are uploaded to https://pypi.org/project/pypion/ by the
-GitHub Actions workflow `.github/workflows/python-publish.yml`, using PyPI
-trusted publishing (no passwords or API tokens).
+1. Update `version` in `pyproject.toml` and merge the release commit to
+   `master`.
+2. Push a matching tag such as `v2.1.0`. The workflow checks that the version
+   matches, builds the source archive and Python wheel, and runs the tests
+   against the installed wheel with Silo.
+3. Once PyPI accepts the upload, the workflow publishes the GitHub release
+   with generated notes and attaches the same wheel and source archive.
 
-One-time setup: an owner of the pypion project on PyPI adds a GitHub
-publisher under the project's settings -> Publishing,
-https://pypi.org/manage/project/pypion/settings/publishing/, with owner
-`greensh16`, repository `PyPion`, workflow `python-publish.yml` and
-environment `pypi`.  GitHub creates the environment `pypi` in the repository
-the first time the workflow uses it; a repository admin can add required
-reviewers to it (Settings -> Environments), so that each upload has to be
-approved.
+For a dry run, start **Release PyPion** from the Actions tab with **Run
+workflow**. It builds and tests the distributions.
 
-To check that the package builds on GitHub without releasing it, start
-the workflow by hand: Actions -> Upload Python Package -> Run workflow
-(it builds and checks, and uploads only for a release).
+### PyPI Trusted Publishing
 
-To make a release:
+Configure the publisher under the PyPI project's Publishing settings with
+project `pypion`, GitHub owner `greensh16`, repository `PyPion`, workflow
+`python-publish.yml`, and environment `pypi`.
+[PyPI publisher settings](https://pypi.org/manage/project/pypion/settings/publishing/)
 
-1. Increase `version` in `pyproject.toml` (PyPI does not accept the same
-   version twice), and merge to `master`.
-2. On GitHub, create a release with a new tag `v<version>`, e.g. `v2.1.0`.
-   Publishing the release starts the workflow, which checks that the tag
-   matches the version, builds the package and uploads it to PyPI.
+### Zenodo archiving
+
+Enable the PyPion repository in Zenodo's GitHub integration before the
+release you want to archive. Zenodo will archive the published GitHub release
+through that integration. [Enable a repository in Zenodo](https://help.zenodo.org/docs/vcs/enable-repository/)
 
 Versions 2.0.0 and 2.0.1 were released as `pion-reader` (module
 `pion_reader`) from the fork https://github.com/jmackey-astro/PyPion-dev.

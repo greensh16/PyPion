@@ -1,23 +1,9 @@
-# Build pypion and upload it to PyPI when a release is published on
-# GitHub.
-#
-# Uses PyPI "trusted publishing" (no API token or password is stored in this
-# repository).  One-time setup by an owner of the pypion project on PyPI:
-#   https://pypi.org/manage/project/pypion/settings/publishing/
-#   -> add a GitHub publisher with this repository's owner and name,
-#      workflow "python-publish.yml" and environment "pypi".
-# GitHub creates the environment "pypi" in this repository the first time
-# the workflow uses it (a repository admin can add required reviewers).
-#
-# To make a release: update "version" in pyproject.toml, merge to master,
-# then create a GitHub release with a tag matching the version (e.g. v2.1.0).
-
-name: Upload Python Package
+name: Release PyPion
 
 on:
-  release:
-    types: [published]
-  # started by hand (Actions -> Run workflow): build and check only
+  push:
+    tags:
+      - "v[0-9]*"
   workflow_dispatch:
 
 permissions:
@@ -25,43 +11,139 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    name: Build and test distributions
+    runs-on: ubuntu-24.04
+    outputs:
+      prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.x"
-      - name: Build sdist and wheel
+          python-version: "3.13"
+      - name: Validate release version
+        id: version
         run: |
-          python -m pip install --upgrade pip build twine
+          python -m pip install build packaging twine
+          python - <<'PY'
+          import os
+          import tomllib
+
+          from packaging.version import Version
+
+          with open("pyproject.toml", "rb") as manifest:
+              version = tomllib.load(manifest)["project"]["version"]
+          if os.environ["GITHUB_EVENT_NAME"] == "push":
+              tag = os.environ["GITHUB_REF_NAME"]
+              if tag != f"v{version}":
+                  raise SystemExit(f"Tag {tag} must match pyproject.toml version v{version}")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              print(f"prerelease={str(Version(version).is_prerelease).lower()}", file=output)
+          PY
+      - name: Build and validate distributions
+        run: |
           python -m build
-          python -m twine check dist/*
-      - name: Check that the tag matches the package version
-        if: github.event_name == 'release'
+          python -m twine check --strict dist/*
+      - name: Test the installed wheel with Silo
+        env:
+          MPLBACKEND: Agg
         run: |
-          version=$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")
-          tag="${GITHUB_REF_NAME#v}"
-          if [ "$version" != "$tag" ]; then
-            echo "Release tag ${GITHUB_REF_NAME} does not match version ${version} in pyproject.toml"
-            exit 1
-          fi
+          sudo apt-get update
+          sudo apt-get install -y libreadline-dev zlib1g-dev
+          python -m venv "$RUNNER_TEMP/pypion-test"
+          source "$RUNNER_TEMP/pypion-test/bin/activate"
+          wheel=(dist/*.whl)
+          python -m pip install "${wheel[0]}[yt]" pytest
+
+          export SILO_PREFIX="$RUNNER_TEMP/pypion-silo"
+          export LD_LIBRARY_PATH="$SILO_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          mkdir -p "$RUNNER_TEMP/pypion-silo-build"
+          (
+            cd "$RUNNER_TEMP/pypion-silo-build"
+            bash "$GITHUB_WORKSPACE/src/silo/install_silo.sh"
+          )
+          python -m pytest tests
       - uses: actions/upload-artifact@v7
         with:
           name: dist
-          path: dist/
+          path: |
+            dist/*.whl
+            dist/*.tar.gz
+          if-no-files-found: error
 
   publish:
+    name: Publish to PyPI
     needs: build
-    if: github.event_name == 'release'
-    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
     environment:
       name: pypi
       url: https://pypi.org/project/pypion/
     permissions:
-      id-token: write   # needed for trusted publishing
+      id-token: write
     steps:
       - uses: actions/download-artifact@v8
         with:
           name: dist
-          path: dist/
+          path: dist
       - uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    name: Publish GitHub release
+    needs: [build, publish]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+      - name: Publish release notes and distributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PRERELEASE: ${{ needs.build.outputs.prerelease }}
+        run: |
+          shopt -s nullglob
+          wheels=(dist/*.whl)
+          sources=(dist/*.tar.gz)
+          if (( ${#wheels[@]} != 1 || ${#sources[@]} != 1 )); then
+            echo "::error::Expected one wheel and one source archive in dist/"
+            exit 1
+          fi
+          assets=("${wheels[@]}" "${sources[@]}")
+
+          if release=$(gh release view "$GITHUB_REF_NAME" --json assets,isDraft 2>/dev/null); then
+            uploaded=$(jq -r '.assets[] | [.name, (.digest // "missing")] | @tsv' <<< "$release")
+            missing=()
+            for asset in "${assets[@]}"; do
+              name=${asset##*/}
+              digest=$(awk -F '\t' -v name="$name" '$1 == name {print $2}' <<< "$uploaded")
+              if [[ -z "$digest" ]]; then
+                missing+=("$asset")
+                continue
+              fi
+              checksum=$(sha256sum "$asset")
+              if [[ "$digest" != "sha256:${checksum%% *}" ]]; then
+                echo "::error::Existing release asset $name differs from the build artifact"
+                exit 1
+              fi
+            done
+            if (( ${#missing[@]} > 0 )); then
+              gh release upload "$GITHUB_REF_NAME" "${missing[@]}"
+            fi
+            if [[ $(jq -r '.isDraft' <<< "$release") == true ]]; then
+              gh release edit "$GITHUB_REF_NAME" --draft=false
+            fi
+            exit 0
+          fi
+
+          flags=()
+          if [[ "$PRERELEASE" == true ]]; then
+            flags+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" --verify-tag --generate-notes \
+            --title "PyPion $GITHUB_REF_NAME" \
+            --notes '[PyPion on PyPI](https://pypi.org/project/pypion/)' "${flags[@]}"
