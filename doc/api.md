@@ -14,6 +14,7 @@ bundled Rust reader for PDB II snapshots.
 | --- | --- |
 | `format` | PION snapshot layout number. |
 | `get_1Darray(param)`, `get_2Darray(param)`, `get_3Darray(param)` | Read a case-sensitive field and return a dictionary of per-level NumPy arrays, extents, and time. |
+| `read_refined_slice(param, *, axis="z", coordinate=0.0)` | Read a physical plane in cm across a 3D snapshot with the Rusilo backend. Returns a `RefinedSlice` with `tiles` and a `plot(ax, ...)` method. |
 | `open(level)` | Select a zero-based refinement level for header reads. |
 | `close()` | Close the snapshot. Arrays already returned remain usable. |
 | `sim_time()` | Simulation time as an Astropy quantity in seconds. |
@@ -51,11 +52,11 @@ refinement levels, and simulation metadata.
 
 ## Snapshot catalog
 
-Import `batch_silos` from `pypion`. It requires C Silo.
+Import `batch_silos` from `pypion`. Select `backend="rusilo"` for PDB II files or use the default C Silo backend.
 
 ~~~python
 batch_silos(dir, filebase, start_time=None, finish_time=None,
-            time_unit=None, out_frequency=None)
+            time_unit=None, out_frequency=None, *, backend="silo")
 ~~~
 
 Returns a list of snapshots, each represented by its list of primary
@@ -65,13 +66,13 @@ files. `filebase` is the filename prefix, such as `snap` for
 ## Plotting
 
 Import the classes from `pypion.Plotting_Classes` and construct them
-with the same inputs as `ReadData`. The methods below add axes to the
-supplied Matplotlib figure and return that figure.
+with the same inputs as `ReadData`. The legacy methods accept a Matplotlib figure. `plot_slices()` creates and returns its figure.
 
 | Method | Inputs and output |
 | --- | --- |
 | `Plotting2d.plotsilo_2d(lim_min, lim_max, fig, var1, var2)` | Two reflected panels. Give the view bounds as Astropy quantities in parsecs and each field as `[field, vmax, vmin, cmap, scale]`. Use `"log"` for base-10 values and give the limits on the log scale. |
 | `Plotting2d.plot2d_1(param, Fig, var1)` | One log-scale field from `param`, with the helper's preset colour limits. |
+| `Plotting3d.plot_slices(param, *, y=0.0, z=0.0, cmap="viridis", log=False, limits=None)` | Physical XZ and XY cuts at y and z in cm, with a common colour scale and native resolution per level. Requires the bundled Rusilo backend. |
 | `Plotting3d.XZXYslice(param, Fig, var1)` | XZ and XY cuts of `param` using the integer at `var1[5]`. The XY panel uses `var1[1:4]` for maximum, minimum, and colormap. Both panels log-transform the data. |
 
 ## yt and chemistry

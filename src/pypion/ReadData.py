@@ -33,6 +33,21 @@ from .SiloHeader_data import OpenData
 class ReadData(OpenData):
     """Read PION grid arrays. Pass backend="rusilo" to use the PDB II reader."""
 
+    def _rusilo_level_fields(self, param):
+        for level in range(self.nlevels_to_read()):
+            self.open(level)
+            yield self.db, f"{self.level_dir().rstrip('/')}/{param}"
+
+    def read_refined_slice(self, param, *, axis="z", coordinate=0.0):
+        """Read a 3D field's physical plane in cm across nested PION levels."""
+        if self._backend != "rusilo":
+            raise NotImplementedError("Refined slices require backend='rusilo'")
+        from .refinement import _read_refined_slice
+
+        return _read_refined_slice(
+            self._rusilo_level_fields(param), axis=axis, coordinate=coordinate
+        )
+
     def _read_rusilo_arrays(self, param, rank):
         levels = self.nlevels()
         if self.ndim() != rank:
@@ -42,9 +57,8 @@ class ReadData(OpenData):
         level_max = [[None] for _ in range(levels)]
         sim_time = self.sim_time()
 
-        for level in range(self.nlevels_to_read()):
-            self.open(level)
-            grid = self.db.read_region(self.level_dir().rstrip("/") + "/" + param)
+        for level, (silo, field) in enumerate(self._rusilo_level_fields(param)):
+            grid = silo.read_region(field)
             shape = tuple(reversed(self.ngrid()[:rank]))
             if tuple(grid.shape) != (1,) * (3 - rank) + shape:
                 raise ValueError(

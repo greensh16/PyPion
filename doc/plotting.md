@@ -65,7 +65,35 @@ For positive fields spanning several orders of magnitude, use Matplotlib's
 `LogNorm` and mask nonpositive values before plotting. For a headless run,
 set `MPLBACKEND=Agg` when launching Python.
 
-## Select a 3D plane
+## Plot paired 3D slices by physical coordinate
+
+For a PDB II snapshot, the bundled Rusilo reader can read only the
+planes you need. Run this example from a PyPion checkout. It uses a split
+format 2 fixture and works with format 1 level files too.
+
+```python
+from pypion.Plotting_Classes import Plotting3d
+
+reader = Plotting3d("tests/data/3d/new4/snap_0000.00000000.silo", backend="rusilo")
+try:
+    figure = reader.plot_slices("Density", y=0.0, z=0.0, log=True)
+    figure.savefig("density-slices.png")
+finally:
+    reader.close()
+```
+
+The positions `y` and `z` are in cm and the axes are shown in parsecs.
+The panels share a colour scale. The reader skips fine levels that do not
+intersect the plane.
+
+For a single plane, call
+`reader.read_refined_slice("Density", axis="z", coordinate=0.0)` on a
+`ReadData` instance with the Rusilo backend. Draw it with `plane.plot(ax)`
+or use `plane.tiles` to inspect each level. Combine either approach with
+[`batch_silos(..., backend="rusilo")`](reading.md#catalog-a-time-series)
+to process a time series without C Silo.
+
+## Select a 3D plane by grid index
 
 A volume is indexed `[z, y, x]`. To select the XY plane at the middle
 z index of the coarsest density grid, run this example from the root of a

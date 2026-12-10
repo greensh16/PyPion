@@ -68,8 +68,8 @@ level's bounds with `level_min()` and `level_max()`.
 
 ## Catalog a time series
 
-`batch_silos` uses the C Silo backend to read headers, groups files by
-timestep, and skips companion filenames.
+`batch_silos` reads headers, groups files by timestep, and skips companion
+filenames. Select `backend="rusilo"` for PDB II files without C Silo.
 
 ~~~python
 from pypion import batch_silos
@@ -77,10 +77,10 @@ from pypion.ReadData import ReadData
 
 snapshots = batch_silos(
     "outputs", "snap", start_time=0, finish_time=20, time_unit="kyr",
-    out_frequency=5,
+    out_frequency=5, backend="rusilo",
 )
 for files in snapshots:
-    reader = ReadData(files)
+    reader = ReadData(files, backend="rusilo")
     try:
         print(reader.cycle(), reader.sim_time())
     finally:

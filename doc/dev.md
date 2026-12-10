@@ -39,8 +39,8 @@ python -m twine check dist/*
 The PyPion wheel builds the `rust/rusilo` crate as `pypion.rusilo`.
 It uses the native reader from
 [Rusilo v0.1.2](https://github.com/greensh16/rusilo/tree/v0.1.2).
-The crate retains the upstream Apache 2.0 license. The Python code uses
-the PyPion BSD 3-Clause license.
+The crate and `src/pypion/refinement.py` retain the upstream Apache 2.0
+license. The rest of the PyPion Python code uses the BSD 3-Clause license.
 
 From the repository root, run the Rust tests and try the native CLI
 against the bundled fixture.

@@ -15,7 +15,7 @@ python -m pip install --upgrade pip
 | --- | --- |
 | Read or plot PDB II snapshots without compiling the Silo Python module | Install `pypion` and select `backend="rusilo"`. |
 | Read HDF5-backed Silo snapshots | Install PyPion and build C Silo with HDF5 support. Use the default backend. |
-| Use `batch_silos`, the `yt` adapter, or chemistry metadata helpers | Install the C Silo Python module. Add the `yt` extra if you use the adapter. |
+| Use the `yt` adapter or chemistry metadata helpers | Install the C Silo Python module. Add the `yt` extra if you use the adapter. |
 
 PION's layout numbers describe how refinement levels are stored. The Silo
 driver, such as PDB II or HDF5, determines which reader can open the file.

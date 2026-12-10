@@ -14,7 +14,9 @@ def warning(message):
     warnings.warn(message, stacklevel=2)
 
 
-def _snapshot_catalog(directory, filebase, *, start_seconds=None, finish_seconds=None):
+def _snapshot_catalog(
+    directory, filebase, *, start_seconds=None, finish_seconds=None, backend="silo"
+):
     """Group primary files by timestep and validate selected snapshots."""
     filename = re.compile(
         re.escape(filebase)
@@ -40,7 +42,7 @@ def _snapshot_catalog(directory, filebase, *, start_seconds=None, finish_seconds
 
     for timestep, files in sorted(snapshots.items()):
         levels = sorted(files)
-        reader = OpenData(files[levels[0]])
+        reader = OpenData(files[levels[0]], backend=backend)
         try:
             seconds = reader.sim_time().value
             count = int(reader.nlevels())
@@ -63,19 +65,23 @@ def batch_silos(dir,
                 start_time=None,
                 finish_time=None,
                 time_unit=None,
-                out_frequency=None):
+                out_frequency=None,
+                *,
+                backend="silo"):
     """Return primary snapshot files in timestep order, grouped by refinement level.
 
     Bounds are inclusive and use `time_unit` ('sec', 'yr', or 'kyr').
     A format 2 snapshot has one primary file containing all levels. Companion
     files are resolved by the reader. Each expected primary file must be
-    present for snapshots within the selected time range.
+    present for snapshots within the selected time range. Use
+    backend="rusilo" to read PDB II headers without C Silo.
     """
     factor = {"kyr": 3.154e10, "yr": 3.154e7}.get(time_unit, 1)
     start_seconds = None if start_time is None else start_time * factor
     finish_seconds = None if finish_time is None else finish_time * factor
     catalog = list(_snapshot_catalog(
-        dir, filebase, start_seconds=start_seconds, finish_seconds=finish_seconds
+        dir, filebase, start_seconds=start_seconds, finish_seconds=finish_seconds,
+        backend=backend,
     ))
     if not catalog:
         return []

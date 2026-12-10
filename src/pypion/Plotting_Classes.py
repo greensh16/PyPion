@@ -136,6 +136,17 @@ class Plotting2d(ReadData):
 
 class Plotting3d(ReadData):
 
+    def plot_slices(self, param, *, y=0.0, z=0.0, cmap="viridis", log=False, limits=None):
+        """Plot refined XZ and XY planes at physical coordinates in cm."""
+        time = self.sim_time().to_value(u.Myr)
+        xz = self.read_refined_slice(param, axis="y", coordinate=y)
+        xy = self.read_refined_slice(param, axis="z", coordinate=z)
+        from .refinement import _plot_orthogonal_slices
+
+        return _plot_orthogonal_slices(
+            xz, xy, time, cmap=cmap, log=log, limits=limits
+        )
+
     def XZXYslice(self, param, Fig, var1):
 
         # assign necessary data to arrays.
