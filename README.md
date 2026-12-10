@@ -1,5 +1,11 @@
 # pypion: Python library for PION
 
+[![PyPI version](https://img.shields.io/pypi/v/pypion?logo=pypi&label=PyPI)](https://pypi.org/project/pypion/)
+[![Release workflow](https://github.com/greensh16/PyPion/actions/workflows/python-publish.yml/badge.svg?event=push)](https://github.com/greensh16/PyPion/actions/workflows/python-publish.yml)
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25028060.svg)](https://doi.org/10.5281/zenodo.25028060)
+[![Documentation](https://img.shields.io/badge/docs-PION-blue)](https://pion-docs-dev.readthedocs.io/en/latest/python.html)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-lightgrey)](https://github.com/greensh16/PyPion/blob/master/LICENSE.md)
+
 Reads and plots the Silo snapshot files written by
 [PION](https://gitlab.git.nrw/jmackey1/pion-dev), on uniform and nested
 grids in 1D, 2D and 3D: both the current layout (all levels of a snapshot
