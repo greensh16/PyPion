@@ -43,7 +43,6 @@ from matplotlib.colorbar import Colorbar
 import matplotlib.pyplot as plt
 import matplotlib as mpl
 from mpl_toolkits.axes_grid1 import make_axes_locatable
-from matplotlib.ticker import MultipleLocator
 import matplotlib.gridspec as gridspec
 
 import numpy as np
@@ -59,87 +58,42 @@ plt.rc('font', weight='bold')  # <-------------
 class Plotting2d(ReadData):
 
     def plotsilo_2d(self, lim_min, lim_max, fig, var1, var2):
-        xmin = (self.xmin() * u.cm).to(u.pc)  # Set data to units of parsecs.
-        xmax = (self.xmax() * u.cm).to(u.pc)
-
-        var1 = var1
-        var2 = var2
-
-        level_min = (self.level_min() * u.cm).to(
-            u.pc)  # Set data to units of parsecs.
-        level_max = (self.level_max() * u.cm).to(u.pc)
-
-        ax1 = fig.add_subplot(2, 1, 1)
-        ax1.set_title('      Time = %5.5f Myr' % self.sim_time().value)
-
-        if var1[4] == 'log':
-            log_d = np.log10(self.get_2Darray(var1[0])['data'])
-        else:
-            log_d = self.get_2Darray(var1[0])['data']
-
-        ax1.set_xlim(lim_min[0].value, lim_max[0].value)
-        ax1.set_ylim(lim_min[1].value, lim_max[1].value)
-
-        im1 = ax1.imshow(log_d,
-                         interpolation='nearest',
-                         cmap=var1[3],
-                         extent=[
-                             level_min[0].value, level_max[0].value,
-                             level_min[1].value, level_max[1].value
-                         ],
-                         origin='lower',
-                         vmax=var1[1],
-                         vmin=var1[2])
-        divider1 = make_axes_locatable(
-            ax1)  # Create divider for existing axes instance.
-        cax1 = divider1.append_axes(
-            "right", size="5%", pad=0.05)  # Append axes to the right of ax1.
-        cbar1 = plt.colorbar(
-            im1, cax=cax1, ticks=MultipleLocator(1),
-            format="%.2f")  # Create colorbar in the appended axes.
-        txt1 = ax1.text(0.8, 0.92, r'$log(\rho)$', transform=ax1.transAxes)
-        ax1.axes.get_xaxis().set_visible(False)  # Remove the x-axis.
-
-        # Temperature plot:
-        ax2 = fig.add_subplot(2, 1, 2)
-
-        if var1[4] == 'log':
-            log_t = np.log10(self.get_2Darray(var2[0])['data'])
-        else:
-            log_t = self.get_2Darray(var2[0])['data']
-
-        ax2.set_xlim(lim_min[0].value, lim_max[0].value)
-        ax2.set_ylim(-lim_max[1].value, lim_min[1].value)
-
-        im2 = ax2.imshow(log_t,
-                         interpolation='nearest',
-                         cmap=var2[3],
-                         extent=[
-                             level_min[0].value, level_max[0].value,
-                             -level_max[1].value, -level_min[1].value
-                         ],
-                         vmax=var2[1],
-                         vmin=var2[2])
-        divider2 = make_axes_locatable(ax2)
-        cax2 = divider2.append_axes("right", size="5%", pad=0.05)
-        cbar2 = plt.colorbar(im2,
-                             cax=cax2,
-                             ticks=MultipleLocator(1),
-                             format="%.2f")
-        txt2 = ax2.text(0.8,
-                        0.05,
-                        r'$log(T)$',
-                        transform=ax2.transAxes,
-                        color='white')
-        ax2.set_xlabel('     x-axis (pc)')
-        ax2.set_ylabel(
-            '                                              z-axis (pc)')
-
-        fig.subplots_adjust(
-            wspace=0, hspace=0)  # Remove the whitespace between the images
-
-        del xmin
-        del xmax
+        time = self.sim_time().to_value(u.Myr)
+        for panel, settings in enumerate((var1, var2), start=1):
+            ax = fig.add_subplot(2, 1, panel)
+            reflected = panel == 2
+            field, vmax, vmin, cmap, scale = settings[:5]
+            snapshot = self.get_2Darray(field)
+            lower = (np.asarray(snapshot["min_extents"]) * u.cm).to_value(u.pc)
+            upper = (np.asarray(snapshot["max_extents"]) * u.cm).to_value(u.pc)
+            for data, lo, hi in zip(snapshot["data"], lower, upper):
+                image_data = np.log10(data) if scale == "log" else data
+                if reflected:
+                    image_data = image_data[::-1, :]
+                    y_min, y_max = -hi[1], -lo[1]
+                else:
+                    y_min, y_max = lo[1], hi[1]
+                image = ax.imshow(image_data,
+                                  interpolation="nearest",
+                                  cmap=cmap,
+                                  extent=[lo[0], hi[0], y_min, y_max],
+                                  origin="lower",
+                                  vmax=vmax,
+                                  vmin=vmin)
+            ax.set_xlim(lim_min[0].value, lim_max[0].value)
+            if reflected:
+                ax.set_ylim(-lim_max[1].value, -lim_min[1].value)
+                ax.set_xlabel("x-axis (pc)")
+                ax.set_ylabel("y-axis (pc)")
+            else:
+                ax.set_title(f"Time = {time:.5f} Myr")
+                ax.set_ylim(lim_min[1].value, lim_max[1].value)
+                ax.xaxis.set_visible(False)
+            colorbar = make_axes_locatable(ax).append_axes(
+                "right", size="5%", pad=0.05)
+            label = f"log10({field})" if scale == "log" else field
+            fig.colorbar(image, cax=colorbar, label=label)
+        fig.subplots_adjust(wspace=0, hspace=0)
         return fig
 
     def plot2d_1(self, param, Fig, var1):
@@ -185,10 +139,11 @@ class Plotting3d(ReadData):
     def XZXYslice(self, param, Fig, var1):
 
         # assign necessary data to arrays.
-        data = self.get_3Darray(param)['data']
-        lim_max = (self.get_3Darray(param)['max_extents'] * u.cm).to(u.pc)
-        lim_min = (self.get_3Darray(param)['min_extents'] * u.cm).to(u.pc)
-        sim_time = self.get_3Darray(param)['sim_time'].to(u.Myr)
+        snapshot = self.get_3Darray(param)
+        data = snapshot['data']
+        lim_max = (snapshot['max_extents'] * u.cm).to(u.pc)
+        lim_min = (snapshot['min_extents'] * u.cm).to(u.pc)
+        sim_time = snapshot['sim_time'].to(u.Myr)
 
         fig = Fig
         gs = gridspec.GridSpec(2,
@@ -209,13 +164,13 @@ class Plotting3d(ReadData):
             '                                                 Time = %5.5f Myr'
             % sim_time.value)
         ax1.set_xlim(lim_min[0][0].value, lim_max[0][0].value)
-        ax1.set_ylim(lim_min[0][1].value, lim_max[0][1].value)
+        ax1.set_ylim(lim_min[0][2].value, lim_max[0][2].value)
         ax1.set_xlabel('x-axis (pc)')
         ax1.set_ylabel('z-axis (pc)')
         ax2 = fig.add_subplot(gs[0, 1])
         # ax2.set_title('Time = %5.5f Myr' % self.sim_time().value)
         ax2.set_xlim(lim_min[0][0].value, lim_max[0][0].value)
-        ax2.set_ylim(lim_min[0][2].value, lim_max[0][2].value)
+        ax2.set_ylim(lim_min[0][1].value, lim_max[0][1].value)
         ax2.set_xlabel('x-axis (pc)')
         ax2.yaxis.set_label_position("right")
         ax2.yaxis.tick_right()
@@ -234,7 +189,7 @@ class Plotting3d(ReadData):
                              cmap="viridis",
                              extent=[
                                  lim_min[i][0].value, lim_max[i][0].value,
-                                 lim_min[i][1].value, lim_max[i][1].value
+                                 lim_min[i][2].value, lim_max[i][2].value
                              ],
                              origin='lower',
                              vmax=-22,
@@ -246,7 +201,7 @@ class Plotting3d(ReadData):
                              cmap=var[3],
                              extent=[
                                  lim_min[i][0].value, lim_max[i][0].value,
-                                 lim_min[i][2].value, lim_max[i][2].value
+                                 lim_min[i][1].value, lim_max[i][1].value
                              ],
                              origin='lower',
                              vmax=var[1],

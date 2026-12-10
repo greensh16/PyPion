@@ -1,12 +1,10 @@
 __author__ = "Thomas Jones, Jonathan Mackey"
 
 import yt
-import os
-import glob
 import numpy as np
-import re
 from .derived_fields_yt import derived_fields
 from .ReadData import ReadData
+from .util import _snapshot_catalog
 
 
 class pion2yt:
@@ -20,69 +18,17 @@ class pion2yt:
 ##########################################################################
 
     def make_snapshots(self, data_path, file_base):
-        """
-      Function to make snapshots of silo files.
-
-      Input: path to silo files, base of filename
-      Output: list of snapshots - each snapshot is a list of silo files of different levels at the same time instant.
-
-      Example:
-      evolution = make_snapshots(data_path, file_base)
-      
-      """
-        ########## Cataloging silo files ###############################
-        # Get the list of silo files
-        silo_files = os.listdir(data_path)
-        #silo_files = sorted([f for f in silo_files if f.contains(file_base)]
-        silo_files = sorted([f for f in silo_files if f.endswith('.silo')])
-        filename = (silo_files[0]).replace('_level00_0000.00000000.silo', '')
-        filename = file_base
-
-        print("Info from silo files:")
-        print(f"Basename of silo files: {filename}")
-
-        file_list = glob.glob(os.path.join(data_path, '*.silo'),
-                              recursive=False)
-
-        level_list = []
-        files = []
-
-        for f in file_list:
-            level = re.search('_level(.*)_', f)
-            if level == None:
-                pass
-            else:
-                level = level.group(1)
-                if not level in level_list:
-                    level_list.append(level)
-        level_list.sort()
-
-        ########## Categorizing data files into levels #################
-        if len(level_list) <= 1:
-            # one level, or all levels in one set of files (PION since
-            # 3.0.0-dev.2): one file (_0000) per snapshot
-            print('Simulation Info: one file per snapshot')
-            catalog = []
-            files = sorted(f for f in glob.glob(
-                os.path.join(data_path, filename + '_0000.*.silo'))
-                           if '_level' not in os.path.basename(f))
-            catalog.append(files)
+        """Catalog snapshots by timestep with levels ordered coarse to fine."""
+        snapshots = [files for files, _, _ in _snapshot_catalog(data_path, file_base)]
+        if len({len(files) for files in snapshots}) > 1:
+            # A series can contain both layouts. Keep each row intact.
+            evolution = np.empty(len(snapshots), dtype=object)
+            evolution[:] = snapshots
         else:
-            print(f'Simulation Info: {len(level_list)} levels')
-            catalog = []
-            for i in range(len(level_list)):
-                files = sorted(
-                    glob.glob(
-                        os.path.join(
-                            data_path,
-                            f"{filename}_level{level_list[i]}_0000.*.silo")))
-                catalog.append(files)
-
-        # Bundle silo files of different levels of same time instant into a snapshot.
-        evolution = np.array(catalog).T
-        print(f"Number of snapshots: {evolution.shape[0]}")
-
+            evolution = np.asarray(snapshots, dtype=str)
+        print(f"Number of snapshots: {len(evolution)}")
         return evolution
+
 ##########################################################################
 
 ##########################################################################
