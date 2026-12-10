@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use PyPion in your research, please cite the archived release."
+title: PyPion
+type: software
+authors:
+  - given-names: Sam
+    family-names: Green
+    affiliation: UNSW
+  - given-names: Jonathan
+    family-names: Mackey
+    affiliation: University of Cologne
+  - given-names: Arun
+    family-names: Mathew
+    affiliation: Dublin Institute for Advanced Studies
+doi: "10.5281/zenodo.25028060"
+repository-code: "https://github.com/greensh16/PyPion"
+license: BSD-3-Clause
