@@ -2,8 +2,8 @@
 
 ## Local installation
 
-Install pypion from a local checkout into a virtual environment (in
-editable mode, so changes to the source are used without reinstalling):
+Install a stable Rust toolchain and a C linker, then install PyPion in
+editable mode from a local checkout. Reinstall after editing Rust code.
 
 ```
 python3 -m venv ~/.local/venv
@@ -18,7 +18,7 @@ the default reader and fixture tests. To exercise the Rusilo and yt paths
 as well, run the test suite with both extras installed.
 
 ~~~bash
-python -m pip install -e '.[rusilo,yt]' pytest
+python -m pip install -e '.[yt]' pytest
 MPLBACKEND=Agg python -m pytest tests
 ~~~
 
@@ -32,6 +32,23 @@ To build the package files locally (as the release workflow does):
 python -m pip install build twine
 python -m build
 python -m twine check dist/*
+```
+
+## Bundled Rust reader
+
+The PyPion wheel builds the `rust/rusilo` crate as `pypion.rusilo`.
+It uses the native reader from
+[Rusilo v0.1.2](https://github.com/greensh16/rusilo/tree/v0.1.2).
+The crate retains the upstream Apache 2.0 license. The Python code uses
+the PyPion BSD 3-Clause license.
+
+From the repository root, run the Rust tests and try the native CLI
+against the bundled fixture.
+
+```bash
+cargo test --locked --manifest-path rust/rusilo/Cargo.toml
+cargo run --locked --manifest-path rust/rusilo/Cargo.toml --bin rusilo-cli -- \
+  rust/rusilo/tests/fixtures/rectilinear.silo
 ```
 
 ## Build the documentation
@@ -53,10 +70,11 @@ Builds from the default branch publish to [GitHub Pages](https://www.sgreen.au/P
 1. Update `version` in `pyproject.toml` and merge the release commit to
    `master`.
 2. Push a matching tag such as `v2.1.0`. The workflow checks that the version
-   matches, builds the source archive and Python wheel, and runs the tests
-   against the installed wheel with Silo.
+   matches and builds a source archive and native wheels. The wheel jobs
+   smoke-test the bundled reader. The Linux x86-64 job also checks it
+   against C Silo.
 3. Once PyPI accepts the upload, the workflow publishes the GitHub release
-   with generated notes and attaches the same wheel and source archive.
+   with generated notes and attaches the same wheels and source archive.
 
 For a dry run, start **Release PyPion** from the Actions tab with **Run
 workflow**. It builds and tests the distributions.

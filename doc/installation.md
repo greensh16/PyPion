@@ -1,7 +1,7 @@
 # Installation
 
 PyPion requires Python 3.9 or later. A virtual environment keeps NumPy,
-Astropy, Matplotlib, and the optional reader dependencies together.
+Astropy, Matplotlib, and any optional dependencies together.
 
 ~~~bash
 python3 -m venv ~/pypion-venv
@@ -13,18 +13,18 @@ python -m pip install --upgrade pip
 
 | Workload | Reader and dependencies |
 | --- | --- |
-| Read or plot PDB II snapshots without compiling the Silo Python module | Install `pypion[rusilo]` and select `backend="rusilo"`. |
+| Read or plot PDB II snapshots without compiling the Silo Python module | Install `pypion` and select `backend="rusilo"`. |
 | Read HDF5-backed Silo snapshots | Install PyPion and build C Silo with HDF5 support. Use the default backend. |
 | Use `batch_silos`, the `yt` adapter, or chemistry metadata helpers | Install the C Silo Python module. Add the `yt` extra if you use the adapter. |
 
 PION's layout numbers describe how refinement levels are stored. The Silo
 driver, such as PDB II or HDF5, determines which reader can open the file.
 
-## Install Rusilo for PDB II
+## Use the bundled Rusilo reader for PDB II
 
 ~~~bash
-python -m pip install 'pypion[rusilo]'
-python -c "import rusilo; from pypion.ReadData import ReadData; print(rusilo.__version__)"
+python -m pip install pypion
+python -c "from pypion.rusilo import SiloFile; print(SiloFile)"
 ~~~
 
 Select the backend when you open the snapshot.
@@ -35,9 +35,11 @@ from pypion.ReadData import ReadData
 reader = ReadData("snap_0000.00000000.silo", backend="rusilo")
 ~~~
 
-If pip cannot find a compatible Rusilo wheel, check the
-[Rusilo files on PyPI](https://pypi.org/project/rusilo/#files) for your Python
-and platform. The default C Silo backend also reads PDB II files.
+PyPion wheels include the Rust extension. The older
+`pip install 'pypion[rusilo]'` command still works. If pip builds PyPion
+from source for your platform, install a stable Rust toolchain and a linker
+first. See the [PyPion files on PyPI](https://pypi.org/project/pypion/#files)
+for available wheels.
 
 ## Install the default C Silo backend
 

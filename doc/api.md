@@ -5,8 +5,8 @@
 Import `ReadData` from `pypion.ReadData` and `OpenData` from `pypion`.
 Both take `(files, *, backend="silo")`. `files` is a primary filename,
 a path-like object, or a sequence of level filenames as described in
-[Reading snapshots](reading.md). Use `backend="rusilo"` with the Rusilo
-extra for PDB II snapshots.
+[Reading snapshots](reading.md). Use `backend="rusilo"` to select the
+bundled Rust reader for PDB II snapshots.
 
 `ReadData` inherits the header and file operations from `OpenData`.
 
@@ -29,6 +29,25 @@ extra for PDB II snapshots.
 
 See [array axes and units](reading.md#fields-axes-and-units) for the
 dictionary keys, axis order, and time units.
+
+## Low-level Silo reads with Rusilo
+
+Import `SiloFile` from `pypion.rusilo` to use the embedded reader directly.
+For the [quickstart files](quickstart.md), this reads the coarse pressure
+grid with its coordinates.
+
+```python
+from pypion.rusilo import SiloFile
+
+silo = SiloFile("snap_0000.00000000.silo")
+grid = silo.get_multiblock_grid("level_00/Pressure")
+pressure = grid.asarray()
+```
+
+`list_multiblock_variables()` lists fields available for assembly.
+`read_region()` reads index ranges and `read_slice()` selects a plane by
+index or physical coordinate. Use `ReadData` for PION snapshot layout,
+refinement levels, and simulation metadata.
 
 ## Snapshot catalog
 

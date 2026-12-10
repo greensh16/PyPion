@@ -37,3 +37,8 @@ __pycache__/
 
 # setuptools build metadata
 *.egg-info/
+
+# Rust build and editable Python extension
+/rust/rusilo/target/
+/src/pypion/rusilo*.so
+/src/pypion/rusilo*.pyd

@@ -35,10 +35,11 @@ class OpenData:
         self._backend = backend
         if backend == "rusilo":
             try:
-                from rusilo import SiloFile
+                from .rusilo import SiloFile
             except ImportError as error:
                 raise ImportError(
-                    "The Rusilo backend requires rusilo. Install 'pypion[rusilo]'."
+                    "The bundled Rusilo extension could not be imported. Install a PyPion "
+                    "wheel or build PyPion from source."
                 ) from error
             self._open_file = SiloFile
         else:

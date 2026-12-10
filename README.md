@@ -13,13 +13,14 @@ one file per refinement level and split format 2 snapshots.
 
 ## Get started
 
-For PDB II snapshots, install PyPion with the Rusilo extra.
+PyPion includes the Rusilo reader for PDB II snapshots.
 
 ```bash
-python -m pip install 'pypion[rusilo]'
+python -m pip install pypion
 ```
 
-Use the [quickstart](https://www.sgreen.au/PyPion/quickstart.html) to read a
+Select `backend="rusilo"` to read PDB II snapshots with the bundled reader.
+The [quickstart](https://www.sgreen.au/PyPion/quickstart.html) uses it to read a
 split snapshot. For the default C Silo backend and HDF5 support, see the
 [installation guide](https://www.sgreen.au/PyPion/installation.html).
 

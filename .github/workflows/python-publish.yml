@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and test distributions
+    name: Build and test source distribution
     runs-on: ubuntu-24.04
     outputs:
       prerelease: ${{ steps.version.outputs.prerelease }}
@@ -41,23 +41,83 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
               print(f"prerelease={str(Version(version).is_prerelease).lower()}", file=output)
           PY
-      - name: Build and validate distributions
+      - name: Run Rust tests
+        run: cargo test --locked --manifest-path rust/rusilo/Cargo.toml
+      - name: Build and test the source distribution
         run: |
-          python -m build
-          python -m twine check --strict dist/*
-      - name: Test the installed wheel with Silo
+          python -m build --sdist
+          python -m twine check --strict dist/*.tar.gz
+          python -m pip install dist/*.tar.gz pytest
+          python -m pytest tests/test_read_layouts.py -k without_external_readers
+      - uses: actions/upload-artifact@v7
+        with:
+          name: distribution-source
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  wheels:
+    name: Build wheel on ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            manylinux: "2_28"
+            interpreter: /opt/python/cp313-cp313/bin/python
+          - runner: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+            manylinux: "2_28"
+            interpreter: /opt/python/cp313-cp313/bin/python
+          - runner: macos-15
+            target: aarch64-apple-darwin
+            manylinux: "off"
+            interpreter: python
+          - runner: macos-15-intel
+            target: x86_64-apple-darwin
+            manylinux: "off"
+            interpreter: python
+          - runner: windows-2025
+            target: x86_64-pc-windows-msvc
+            manylinux: "off"
+            interpreter: python
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Build native wheel
+        uses: PyO3/maturin-action@v1
+        with:
+          maturin-version: v1.16.0
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: >-
+            --locked --release --interpreter ${{ matrix.interpreter }}
+            --out dist
+      - name: Test bundled reader without external packages
+        shell: bash
+        run: |
+          python -m pip install pytest twine
+          python -m twine check --strict dist/*.whl
+          python -m pip install dist/*-cp39-abi3-*.whl
+          python -m pytest tests/test_read_layouts.py -k without_external_readers
+      - name: Compare against the C Silo reader
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
         env:
           MPLBACKEND: Agg
         run: |
           sudo apt-get update
           sudo apt-get install -y libreadline-dev zlib1g-dev
-          python -m venv "$RUNNER_TEMP/pypion-test"
-          source "$RUNNER_TEMP/pypion-test/bin/activate"
-          wheel=(dist/*.whl)
-          python -m pip install "${wheel[0]}[yt,rusilo]" pytest
+          wheel=(dist/*-cp39-abi3-*.whl)
+          python -m pip install "${wheel[0]}[yt]"
 
           export SILO_PREFIX="$RUNNER_TEMP/pypion-silo"
           export LD_LIBRARY_PATH="$SILO_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          export PYTHONPATH="$SILO_PREFIX/lib${PYTHONPATH:+:$PYTHONPATH}"
           mkdir -p "$RUNNER_TEMP/pypion-silo-build"
           (
             cd "$RUNNER_TEMP/pypion-silo-build"
@@ -66,15 +126,13 @@ jobs:
           python -m pytest tests
       - uses: actions/upload-artifact@v7
         with:
-          name: dist
-          path: |
-            dist/*.whl
-            dist/*.tar.gz
+          name: distribution-${{ matrix.target }}
+          path: dist/*-cp39-abi3-*.whl
           if-no-files-found: error
 
   publish:
     name: Publish to PyPI
-    needs: build
+    needs: [build, wheels]
     if: github.event_name == 'push'
     runs-on: ubuntu-24.04
     environment:
@@ -85,8 +143,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: dist
+          pattern: distribution-*
           path: dist
+          merge-multiple: true
       - uses: pypa/gh-action-pypi-publish@release/v1
 
   github-release:
@@ -98,8 +157,9 @@ jobs:
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: dist
+          pattern: distribution-*
           path: dist
+          merge-multiple: true
       - name: Publish release notes and distributions
         env:
           GH_TOKEN: ${{ github.token }}
@@ -109,8 +169,8 @@ jobs:
           shopt -s nullglob
           wheels=(dist/*.whl)
           sources=(dist/*.tar.gz)
-          if (( ${#wheels[@]} != 1 || ${#sources[@]} != 1 )); then
-            echo "::error::Expected one wheel and one source archive in dist/"
+          if (( ${#wheels[@]} == 0 || ${#sources[@]} != 1 )); then
+            echo "::error::Expected native wheels and one source archive in dist/"
             exit 1
           fi
           assets=("${wheels[@]}" "${sources[@]}")

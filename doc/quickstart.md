@@ -3,11 +3,11 @@
 Read a split format 2 snapshot and inspect both levels. The example uses
 two fixtures from the same [PyPion v2.2.0 tag](https://github.com/greensh16/PyPion/tree/v2.2.0/tests/data/2d/new4).
 
-In a [virtual environment](installation.md), install PyPion with Rusilo
+In a [virtual environment](installation.md), install PyPion
 and download the two files into a working directory.
 
 ~~~bash
-python -m pip install 'pypion[rusilo]'
+python -m pip install pypion
 base=https://raw.githubusercontent.com/greensh16/PyPion/v2.2.0/tests/data/2d/new4
 curl -fLO "$base/snap_0000.00000000.silo"
 curl -fLO "$base/snap_0001.00000000.silo"

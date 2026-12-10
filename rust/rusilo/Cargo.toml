@@ -17,26 +17,9 @@ include = [
     "/wrapper.h",
     "/src/**/*.rs",
     "/examples/*.rs",
-    "/examples/*.py",
     "/tests/**/*.rs",
     "/tests/fixtures/*.silo",
     "/tests/fixtures/*.c",
-    "/pyproject.toml",
-    "/setup.py",
-    "/python/rusilo/*.py",
-    "/python/rusilo/*.pyi",
-    "/python/rusilo/py.typed",
-    "/python/tests/*.py",
-    "/plot_temperature_slice.py",
-    "/PLOT_USAGE.md",
-    "/docs/conf.py",
-    "/docs/index.md",
-    "/docs/quickstart.md",
-    "/docs/plotting.md",
-    "/docs/python-usage.md",
-    "/docs/rust-usage.md",
-    "/docs/development.md",
-    "/docs/requirements.txt",
 ]
 
 [lib]
@@ -50,7 +33,7 @@ path = "src/bin/cli.rs"
 default = []
 ffi = ["bindgen", "pkg-config"]
 rusilo-py = ["pyo3"]
-python-abi3 = ["rusilo-py", "pyo3/abi3-py38"]
+python-abi3 = ["rusilo-py", "pyo3/abi3-py39"]
 
 [dependencies]
 byteorder = "1.5"

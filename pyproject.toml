@@ -1,14 +1,14 @@
 [build-system]
-requires = ["setuptools>=77"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.12,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pypion"
 version = "2.2.0"
 description = "Read and plot the Silo snapshot files of the PION (radiation-)MHD code"
 readme = "README.md"
-license = "BSD-3-Clause"
-license-files = ["LICENSE.md"]
+license = "BSD-3-Clause AND Apache-2.0"
+license-files = ["LICENSE.md", "rust/rusilo/LICENSE"]
 authors = [
     { name = "Sam Green" },
     { name = "Jonathan Mackey" },
@@ -16,6 +16,7 @@ authors = [
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
+    "Programming Language :: Rust",
     "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering :: Astronomy",
 ]
@@ -28,7 +29,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-rusilo = ["rusilo>=0.1.2"]
+# Keep existing install commands valid. The wheel already includes Rusilo.
+rusilo = []
 # needed only for pion2yt.py, derived_fields_yt.py and example_plots_yt.py
 yt = ["yt >= 4.4.0"]
 
@@ -37,6 +39,12 @@ Homepage = "https://github.com/greensh16/PyPion"
 Documentation = "https://www.sgreen.au/PyPion/"
 Issues = "https://github.com/greensh16/PyPion/issues"
 
-[tool.setuptools.packages.find]
-where = ["src"]
-include = ["pypion*"]
+[tool.maturin]
+manifest-path = "rust/rusilo/Cargo.toml"
+python-source = "src"
+module-name = "pypion.rusilo"
+bindings = "pyo3"
+features = ["python-abi3"]
+locked = true
+include = [{ path = "src/silo/install_silo.sh", format = "sdist" }]
+exclude = ["**/__pycache__/**", "**/*.pyc", "**/.DS_Store"]

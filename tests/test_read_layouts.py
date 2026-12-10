@@ -112,7 +112,6 @@ def test_relative_name_multifile(monkeypatch):
 @pytest.mark.parametrize("ndim", [1, 2, 3])
 @pytest.mark.parametrize("layout", ["old", "new1", "new4"])
 def test_rusilo_matches_c_silo(ndim, layout):
-    pytest.importorskip("rusilo")
     files = old_files(ndim) if layout == "old" else new_file(ndim, layout)
     expected = ReadData(files)
     actual = ReadData(files, backend="rusilo")
@@ -147,7 +146,6 @@ def test_rusilo_matches_c_silo(ndim, layout):
 
 
 def test_rusilo_preserves_partial_format1_read():
-    pytest.importorskip("rusilo")
     files = old_files(2)[:1]
     expected = ReadData(files)
     actual = ReadData(files, backend="rusilo")
@@ -165,8 +163,7 @@ def test_rusilo_preserves_partial_format1_read():
         expected.close()
 
 
-def test_rusilo_reads_relative_split_snapshot_without_c_silo():
-    pytest.importorskip("rusilo")
+def test_rusilo_reads_relative_split_snapshot_without_external_readers():
     primary = Path(new_file(2, "new4"))
     script = """
 import os
@@ -174,13 +171,16 @@ from pathlib import Path
 import sys
 
 sys.modules["Silo"] = None
+sys.modules["rusilo"] = None
 from pypion.ReadData import ReadData
+from pypion.rusilo import SiloFile
 
 primary = Path(sys.argv[1])
 os.chdir(primary.parent)
 reader = ReadData(primary.name, backend="rusilo")
 try:
     assert reader.format == 2
+    assert isinstance(reader.db, SiloFile)
     grids = reader.get_2Darray("Density")["data"]
     assert len(grids) == 2
     assert all(grid.shape == (48, 32) for grid in grids)
