@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pypion"
-version = "2.2.0"
+version = "2.3.0"
 description = "Read and plot the Silo snapshot files of the PION (radiation-)MHD code"
 readme = "README.md"
 license = "BSD-3-Clause AND Apache-2.0"
