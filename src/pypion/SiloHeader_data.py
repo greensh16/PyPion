@@ -12,42 +12,71 @@
 #   all levels, in /level_LL.  Old snapshots (one file per level) are
 #   read as before, from a list of files.
 
-# -------------- Set of libraries needed:
 import sys
-
-# Point to silo installation folder.
-# I recommend installed silo here at ~/.local/silo/
+from os import PathLike, fsdecode
+from os import path as ospath
 from pathlib import Path
-
-home = str(Path.home())
-sys.path.insert(0, home + "/.local/silo/lib")
-import Silo
 
 import numpy as np
 from astropy import units as u
-from os import path as ospath
-
-# -------------- Class to open Silo files and save variables.
 
 
 class OpenData:
-    # This will open the .SILO file and enters the 'header' directory.
-    # "files" is the snapshot's file name (all levels in one set of files,
-    # PION silo_format 2), or a list of file names, one per level (old
-    # layout; a one-element list works for both).
-    def __init__(self, files):
-        if isinstance(files, (str, bytes)):
+    def __init__(self, files, *, backend="silo"):
+        """Open one snapshot with C Silo or the opt-in Rusilo PDB II reader."""
+        if backend not in ("silo", "rusilo"):
+            raise ValueError(f"Unknown backend {backend!r}; choose 'silo' or 'rusilo'")
+        if isinstance(files, (str, bytes, PathLike)):
             files = [files]
-        self.data = list(files)
-        self.db = Silo.Open(self.data[0])
+        self.data = [fsdecode(file) for file in files]
+        if not self.data:
+            raise ValueError("A snapshot needs at least one primary Silo file")
+
+        self._backend = backend
+        if backend == "rusilo":
+            try:
+                from rusilo import SiloFile
+            except ImportError as error:
+                raise ImportError(
+                    "The Rusilo backend requires rusilo. Install 'pypion[rusilo]'."
+                ) from error
+            self._open_file = SiloFile
+        else:
+            silo_lib = str(Path.home() / ".local" / "silo" / "lib")
+            if silo_lib not in sys.path:
+                sys.path.insert(0, silo_lib)
+            import Silo
+
+            self._open_file = Silo.Open
+
         self.OpenFile = self.data[0]
-        self.db.SetDir('/header')
-        # layout of the snapshot: 2 = all levels in one set of files
-        self.format = 1
-        if "silo_format" in self.db.GetToc().var_names:
-            self.format = int(self.db.GetVar("silo_format"))
+        self.db = self._open_file(self.OpenFile)
         self.level = 0
-        self.db.SetDir('/header')
+        if backend == "rusilo":
+            try:
+                self.format = int(self._read_var("/header", "silo_format"))
+            except KeyError:
+                self.format = 1
+        else:
+            self.db.SetDir("/header")
+            self.format = (
+                int(self.db.GetVar("silo_format"))
+                if "silo_format" in self.db.GetToc().var_names
+                else 1
+            )
+
+    def _read_var(self, directory, name):
+        if self._backend == "silo":
+            self.db.SetDir(directory)
+            return self.db.GetVar(name)
+        if self.db is None:
+            raise ValueError("Silo data is closed")
+        values = self.db.read_numeric(f"{directory.rstrip('/')}/{name}")
+        return values[0] if len(values) == 1 else tuple(values)
+
+    def _require_c_silo(self, method):
+        if self._backend != "silo":
+            raise NotImplementedError(f"{method} requires backend='silo'")
 
     # Directory with the data of the current level ("/" for old files).
     def level_dir(self):
@@ -59,26 +88,44 @@ class OpenData:
     # selects the level's directory (new layout) or opens the level's file
     # (old layout).
     def open(self, level):
+        if self._backend == "rusilo":
+            if level < 0:
+                raise IndexError(f"No PION level {level}")
+            filename = self.data[0 if self.format >= 2 else level]
+            reader = self.db if filename == self.OpenFile else self._open_file(filename)
+            if self.format >= 2:
+                num_levels, = reader.read_numeric("/header/grid_nlevels")
+                if level >= num_levels:
+                    raise IndexError(f"No PION level {level}")
+            self.db = reader
+            self.OpenFile = filename
+            self.level = level
+            return
+
         self.level = level
         if self.format >= 2:
             if self.OpenFile != self.data[0]:
                 self.db.Close()
-                self.db = Silo.Open(self.data[0])
+                self.db = self._open_file(self.data[0])
                 self.OpenFile = self.data[0]
             self.db.SetDir('/header')
             return
         self.db.Close()
-        self.db = Silo.Open(self.data[level])
+        self.db = self._open_file(self.data[level])
         self.db.SetDir('/header')
         self.OpenFile = self.data[level]
 
     # To close all the variables after use.
     def close(self):
-        self.db.Close()
+        if self._backend == "silo":
+            self.db.Close()
+        else:
+            self.db = None
         self.OpenFile = ""
 
     # Returns the header information:
     def header_info(self):
+        self._require_c_silo("header_info")
         header = self.db.GetToc()
         return header
 
@@ -102,33 +149,25 @@ class OpenData:
 
     # Xmax variable contains the max value for every axis of the grid.
     def xmax(self):
-        self.db.SetDir('/header')
-        xmax = self.db.GetVar("Xmax")
-        return xmax
+        return self._read_var("/header", "Xmax")
 
     # Xmin variable contains the min value for every axis of the grid.
     def xmin(self):
-        self.db.SetDir('/header')
-        xmin = self.db.GetVar("Xmin")
-        return xmin
+        return self._read_var("/header", "Xmin")
 
     # level_xmax variable contains the max value for every axes of each level.
     def level_max(self):
-        self.db.SetDir(self.level_dir() if self.format >= 2 else '/header')
-        level_max = self.db.GetVar("level_xmax")
-        return level_max
+        directory = self.level_dir() if self.format >= 2 else "/header"
+        return self._read_var(directory, "level_xmax")
 
     # level_xmin variable contains the min value for every axis of each level.
     def level_min(self):
-        self.db.SetDir(self.level_dir() if self.format >= 2 else '/header')
-        level_min = self.db.GetVar("level_xmin")
-        return level_min
+        directory = self.level_dir() if self.format >= 2 else "/header"
+        return self._read_var(directory, "level_xmin")
 
     # nlevels variable contains the number of levels in the simulation.
     def nlevels(self):
-        self.db.SetDir('/header')
-        level = self.db.GetVar("grid_nlevels")
-        return level
+        return self._read_var("/header", "grid_nlevels")
 
     # Number of levels to read: all levels of a snapshot in one set of
     # files, or the number of level files given (old layout).
@@ -139,34 +178,23 @@ class OpenData:
 
     # ndim variable: how many spatial dimensions on grid
     def ndim(self):
-        self.db.SetDir('/header')
-        dim = self.db.GetVar("gridndim")
-        return dim
+        return self._read_var("/header", "gridndim")
 
     # cycle is the simulation timestep on the finest level.
     def cycle(self):
-        self.db.SetDir('/')
-        cycle = self.db.GetVar("cycle")
-        return cycle
+        return self._read_var("/", "cycle")
 
     # sim_time variable contains the simulation time.
     def sim_time(self):
-        self.db.SetDir('/header')
-        simtime = self.db.GetVar("t_sim") * u.second
-        return simtime
+        return self._read_var("/header", "t_sim") * u.second
 
     # ngrid variable contains the size of the grid.
     def ngrid(self):
-        self.db.SetDir('/header')
-        ngrid = self.db.GetVar("NGrid")
-        ngrid = [int(_) for _ in ngrid]
-        return ngrid
+        return [int(size) for size in self._read_var("/header", "NGrid")]
 
     # nproc variable contains the number of domains in the silo file.
     def nproc(self):
-        self.db.SetDir('/header')
-        nproc = self.db.GetVar("MPI_nproc")
-        return nproc
+        return self._read_var("/header", "MPI_nproc")
 
     # dom_size contains the size of the domain in the grid.
     def dom_size(self):
@@ -186,6 +214,7 @@ class OpenData:
 
     # Retrieves the requested data from the silo file
     def variable(self, par):
+        self._require_c_silo("variable")
         # Saves the selected data as a variable.
         param = self.db.GetVar(par + "_data")
         # Saves the selected data's dimensions.
@@ -203,6 +232,7 @@ class OpenData:
     # Opens up the sub-domains and saves the data specified in "variable".
     # "data" is a string corresponding to a scalar variable, e.g. "Density"
     def parameter(self, data):
+        self._require_c_silo("parameter")
         array_param = []  # data for each sub-domain
         exten_param = []  # min-extents of each sub-domain
         # the level's multimesh: in /level_LL (new layout) or / (old)
@@ -235,13 +265,13 @@ class OpenData:
                 # only close old / open new file if they are not the same file
                 if (newfile != nowfile):
                     self.db.Close()
-                    self.db = Silo.Open(newfile)
+                    self.db = self._open_file(newfile)
                     self.db.SetDir("/")
                     nowfile = newfile
             elif nowfile != self.OpenFile:
                 # domain in the first file, but another file is open
                 self.db.Close()
-                self.db = Silo.Open(self.OpenFile)
+                self.db = self._open_file(self.OpenFile)
                 newpar = n
                 nowfile = self.OpenFile
                 newfile = ""
@@ -260,6 +290,6 @@ class OpenData:
             exten_param.append(min_extents)
         # re-open original file that was being used for the 1st sub-domain.
         self.db.Close()
-        self.db = Silo.Open(self.OpenFile)
+        self.db = self._open_file(self.OpenFile)
         self.db.SetDir("/")
         return np.array(array_param), np.array(exten_param)

@@ -31,10 +31,42 @@ from .SiloHeader_data import OpenData
 
 
 class ReadData(OpenData):
+    """Read PION grid arrays. Pass backend="rusilo" to use the PDB II reader."""
+
+    def _read_rusilo_arrays(self, param, rank):
+        levels = self.nlevels()
+        if self.ndim() != rank:
+            raise ValueError(f"Expected a {rank}D PION snapshot")
+        data = [[None] for _ in range(levels)]
+        level_min = [[None] for _ in range(levels)]
+        level_max = [[None] for _ in range(levels)]
+        sim_time = self.sim_time()
+
+        for level in range(self.nlevels_to_read()):
+            self.open(level)
+            grid = self.db.read_region(self.level_dir().rstrip("/") + "/" + param)
+            shape = tuple(reversed(self.ngrid()[:rank]))
+            if tuple(grid.shape) != (1,) * (3 - rank) + shape:
+                raise ValueError(
+                    f"Grid shape for {param!r} disagrees with the PION header"
+                )
+            values = np.array(grid.asarray(), dtype=np.float64, copy=True)
+            data[level] = values.reshape(shape)
+            level_min[level] = self.level_min()
+            level_max[level] = self.level_max()
+
+        return {
+            "data": data,
+            "max_extents": level_max,
+            "min_extents": level_min,
+            "sim_time": sim_time if rank == 3 else sim_time.value,
+        }
 
     # Function to read 1D data from multiple nested grid levels from
     # a Silo file, and return the data as numpy arrays with extents.
     def get_1Darray(self, param):
+        if self._backend == "rusilo":
+            return self._read_rusilo_arrays(param, 1)
 
         level = self.nlevels()
         arr = [[None]] * level
@@ -84,6 +116,8 @@ class ReadData(OpenData):
     # Function to read 2D data from multiple nested grid levels from
     # a Silo file, and return the data as numpy arrays with extents.
     def get_2Darray(self, param):
+        if self._backend == "rusilo":
+            return self._read_rusilo_arrays(param, 2)
 
         level = self.nlevels()
         arr = [[None]] * level
@@ -141,6 +175,8 @@ class ReadData(OpenData):
     # Function to read 3D data from multiple nested grid levels from
     # a Silo file, and return the data as numpy arrays with extents.
     def get_3Darray(self, param):
+        if self._backend == "rusilo":
+            return self._read_rusilo_arrays(param, 3)
 
         level = self.nlevels()
         arr = [[None]] * level

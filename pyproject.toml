@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pypion"
-version = "2.1.0"
+version = "2.2.0"
 description = "Read and plot the Silo snapshot files of the PION (radiation-)MHD code"
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -28,6 +28,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+rusilo = ["rusilo>=0.1.2"]
 # needed only for pion2yt.py, derived_fields_yt.py and example_plots_yt.py
 yt = ["yt >= 4.4.0"]
 

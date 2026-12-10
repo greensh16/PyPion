@@ -54,7 +54,7 @@ jobs:
           python -m venv "$RUNNER_TEMP/pypion-test"
           source "$RUNNER_TEMP/pypion-test/bin/activate"
           wheel=(dist/*.whl)
-          python -m pip install "${wheel[0]}[yt]" pytest
+          python -m pip install "${wheel[0]}[yt,rusilo]" pytest
 
           export SILO_PREFIX="$RUNNER_TEMP/pypion-silo"
           export LD_LIBRARY_PATH="$SILO_PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"

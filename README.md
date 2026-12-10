@@ -30,6 +30,32 @@ rho = data.get_2Darray("Density")              # one array per level
 
 # Installation
 
+## Opt in to Rusilo for PDB II snapshots
+
+Install PyPion with the Rusilo extra in a virtual environment:
+
+```bash
+python -m pip install 'pypion[rusilo]'
+```
+
+```python
+from pypion.ReadData import ReadData
+
+reader = ReadData("MyRun_0000.00000100.silo", backend="rusilo")
+try:
+    density = reader.get_2Darray("Density")
+finally:
+    reader.close()
+```
+
+Pass a list of level files for format 1. For format 2, pass the primary
+file and keep any companion files in the same directory. Rusilo assembles
+the domains into one NumPy array per level. This backend works without the
+C Silo Python module. Use the default C Silo backend for HDF5 snapshots and
+for the low-level C Silo methods on the reader.
+
+## Install the default C Silo backend
+
 pypion is installed from PyPI with `pip`, but it also needs the python
 module of the [Silo library](https://github.com/LLNL/Silo), which is not on
 PyPI and has to be compiled.  The script `src/silo/install_silo.sh` in this
@@ -38,7 +64,7 @@ repository does this.
 Recent Linux distributions and Homebrew do not allow `pip install` into the
 system python, so install pypion in a virtual environment.
 
-## 1. Install the build tools
+### 1. Install the build tools
 
 * Debian/Ubuntu:
   ```bash
@@ -50,7 +76,7 @@ system python, so install pypion in a virtual environment.
   brew install python3 cmake wget
   ```
 
-## 2. Create a virtual environment and install pypion
+### 2. Create a virtual environment and install pypion
 
 ```bash
 python3 -m venv ~/pion-venv
@@ -59,7 +85,7 @@ python -m pip install --upgrade pip
 python -m pip install pypion          # or "pypion[yt]" with yt
 ```
 
-## 3. Compile and install Silo with its python module
+### 3. Compile and install Silo with its python module
 
 With the virtual environment still active, run the install script in an empty
 directory (it downloads and compiles Silo there; you can delete the directory
@@ -80,7 +106,7 @@ script again.
 On Apple Silicon Macs, make sure that Homebrew, python and the terminal are
 all native (`arm64`), not running under Rosetta.
 
-## 4. Check the installation
+### 4. Check the installation
 
 ```bash
 python -c "import Silo; from pypion.ReadData import ReadData; print(Silo.__file__)"

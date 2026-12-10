@@ -18,6 +18,9 @@ Needs the Silo Python module.  Run with: pytest tests
 
 import glob
 import os
+from pathlib import Path
+import subprocess
+import sys
 
 import numpy as np
 import pytest
@@ -104,3 +107,84 @@ def test_relative_name_multifile(monkeypatch):
     rel, _, _ = read("snap_0000.00000000.silo", 2, "Density")
     for a, b in zip(ref["data"], rel["data"]):
         assert np.array_equal(a, b)
+
+
+@pytest.mark.parametrize("ndim", [1, 2, 3])
+@pytest.mark.parametrize("layout", ["old", "new1", "new4"])
+def test_rusilo_matches_c_silo(ndim, layout):
+    pytest.importorskip("rusilo")
+    files = old_files(ndim) if layout == "old" else new_file(ndim, layout)
+    expected = ReadData(files)
+    actual = ReadData(files, backend="rusilo")
+    try:
+        assert actual.format == expected.format
+        assert actual.nlevels_to_read() == expected.nlevels_to_read()
+        get_arrays = GET[ndim]
+        for var in VARS:
+            ref = getattr(expected, get_arrays)(var)
+            result = getattr(actual, get_arrays)(var)
+            assert result.keys() == ref.keys()
+            assert len(result["data"]) == len(ref["data"])
+            for values, ref_values in zip(result["data"], ref["data"]):
+                np.testing.assert_array_equal(values, ref_values, err_msg=var)
+                assert values.dtype == ref_values.dtype
+                assert values.flags.writeable
+            for key in ("min_extents", "max_extents"):
+                np.testing.assert_array_equal(result[key], ref[key])
+            assert type(result["sim_time"]) is type(ref["sim_time"])
+            assert result["sim_time"] == ref["sim_time"]
+
+        for level in range(actual.nlevels_to_read()):
+            expected.open(level)
+            actual.open(level)
+            for method in ("cycle", "ndim", "ngrid", "nproc", "xmin", "xmax"):
+                assert getattr(actual, method)() == getattr(expected, method)()
+        assert actual.xmin_all() == expected.xmin_all()
+        assert actual.xmax_all() == expected.xmax_all()
+    finally:
+        actual.close()
+        expected.close()
+
+
+def test_rusilo_preserves_partial_format1_read():
+    pytest.importorskip("rusilo")
+    files = old_files(2)[:1]
+    expected = ReadData(files)
+    actual = ReadData(files, backend="rusilo")
+    try:
+        assert actual.nlevels() == expected.nlevels() == 2
+        assert actual.nlevels_to_read() == expected.nlevels_to_read() == 1
+        ref = expected.get_2Darray("Density")
+        result = actual.get_2Darray("Density")
+        np.testing.assert_array_equal(result["data"][0], ref["data"][0])
+        assert result["data"][1] == ref["data"][1] == [None]
+        assert result["min_extents"] == ref["min_extents"]
+        assert result["max_extents"] == ref["max_extents"]
+    finally:
+        actual.close()
+        expected.close()
+
+
+def test_rusilo_reads_relative_split_snapshot_without_c_silo():
+    pytest.importorskip("rusilo")
+    primary = Path(new_file(2, "new4"))
+    script = """
+import os
+from pathlib import Path
+import sys
+
+sys.modules["Silo"] = None
+from pypion.ReadData import ReadData
+
+primary = Path(sys.argv[1])
+os.chdir(primary.parent)
+reader = ReadData(primary.name, backend="rusilo")
+try:
+    assert reader.format == 2
+    grids = reader.get_2Darray("Density")["data"]
+    assert len(grids) == 2
+    assert all(grid.shape == (48, 32) for grid in grids)
+finally:
+    reader.close()
+"""
+    subprocess.run([sys.executable, "-c", script, str(primary)], check=True)
