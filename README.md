@@ -2,7 +2,7 @@
 
 [![PyPI version](https://img.shields.io/pypi/v/pypion?logo=pypi&label=PyPI)](https://pypi.org/project/pypion/)
 [![Release workflow](https://github.com/greensh16/PyPion/actions/workflows/python-publish.yml/badge.svg?event=push)](https://github.com/greensh16/PyPion/actions/workflows/python-publish.yml)
-[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25028060.svg)](https://doi.org/10.5281/zenodo.25028060)
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25029325.svg)](https://doi.org/10.5281/zenodo.25029325)
 [![Documentation](https://img.shields.io/badge/docs-PyPion-blue)](https://www.sgreen.au/PyPion/)
 [![License](https://img.shields.io/badge/license-BSD--3--Clause-lightgrey)](https://github.com/greensh16/PyPion/blob/master/LICENSE.md)
 

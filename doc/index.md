@@ -26,7 +26,7 @@ dev
 Use the citation information for the version you ran. The repository
 provides a [citation file](https://github.com/greensh16/PyPion/blob/master/CITATION.cff)
 with the authors and the DOI for the
-[archived v2.1.0 release](https://doi.org/10.5281/zenodo.25028060).
+[archived v2.4.0 release](https://doi.org/10.5281/zenodo.25029325).
 
 [Source code and issues](https://github.com/greensh16/PyPion) ·
 [PyPion on PyPI](https://pypi.org/project/pypion/) ·
