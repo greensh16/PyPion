@@ -44,11 +44,11 @@ Pass the case-sensitive field name written by PION, such as `Density`,
 `Pressure`, or `VelocityX`. Fields such as `Temperature` and tracer arrays
 depend on the run and the output settings.
 
-| Method | Array axes | `sim_time` in the result |
-| --- | --- | --- |
-| `get_1Darray(field)` | `(x,)` | Numeric seconds |
-| `get_2Darray(field)` | `(y, x)` | Numeric seconds |
-| `get_3Darray(field)` | `(z, y, x)` | Astropy quantity in seconds |
+| Method | Array axes |
+| --- | --- |
+| `get_1Darray(field)` | `(x,)` |
+| `get_2Darray(field)` | `(y, x)` |
+| `get_3Darray(field)` | `(z, y, x)` |
 
 The result dictionary has four entries.
 
@@ -58,8 +58,8 @@ The result dictionary has four entries.
   level in coordinate order `(x, y, z)`. PION lengths are in centimetres.
   Only the active dimensions are relevant in 1D or 2D. In cylindrical
   outputs, interpret the coordinate slots according to the run geometry.
-- `sim_time` reports the snapshot time. Call `reader.sim_time()` to get
-  an Astropy quantity regardless of the array rank.
+- `sim_time` is the snapshot time in seconds, as a float, for every
+  array rank. Call `reader.sim_time()` to get it as an Astropy quantity.
 
 `ngrid()` reports the grid sizes in coordinate order, which is the
 reverse of the active axes in a 2D or 3D NumPy array. Grid reads visit the

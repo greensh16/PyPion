@@ -154,7 +154,7 @@ class Plotting3d(ReadData):
         data = snapshot['data']
         lim_max = (snapshot['max_extents'] * u.cm).to(u.pc)
         lim_min = (snapshot['min_extents'] * u.cm).to(u.pc)
-        sim_time = snapshot['sim_time'].to(u.Myr)
+        sim_time = (snapshot['sim_time'] * u.s).to(u.Myr)
 
         fig = Fig
         gs = gridspec.GridSpec(2,
