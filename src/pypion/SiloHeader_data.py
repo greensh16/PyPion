@@ -16,6 +16,7 @@ import sys
 from os import PathLike, fsdecode
 from os import path as ospath
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 from astropy import units as u
@@ -52,6 +53,7 @@ class OpenData:
 
         self.OpenFile = self.data[0]
         self.db = self._open_file(self.OpenFile)
+        self._entries = {}
         self.level = 0
         if backend == "rusilo":
             try:
@@ -72,8 +74,21 @@ class OpenData:
             return self.db.GetVar(name)
         if self.db is None:
             raise ValueError("Silo data is closed")
-        values = self.db.read_numeric(f"{directory.rstrip('/')}/{name}")
+        path = f"{directory.rstrip('/')}/{name}"
+        if self._rusilo_entries().get(path.lstrip("/")) == "char":
+            # Like C Silo: a tuple of the ';'-separated parts (one for a
+            # plain string), or the string itself if it has none.
+            text = self.db.read_string(path)
+            parts = tuple(part for part in text.split(";") if part)
+            return parts if parts else text
+        values = self.db.read_numeric(path)
         return values[0] if len(values) == 1 else tuple(values)
+
+    def _rusilo_entries(self):
+        """PDB symbols of the open Rusilo file and their types (cached)."""
+        if self.OpenFile not in self._entries:
+            self._entries[self.OpenFile] = self.db.list_entries()
+        return self._entries[self.OpenFile]
 
     def _require_c_silo(self, method):
         if self._backend != "silo":
@@ -125,10 +140,28 @@ class OpenData:
         self.OpenFile = ""
 
     # Returns the header information:
+    # With backend='rusilo': the names of the plain variables and the
+    # subdirectories of /header (var_names, dir_names, nvar, ndir).
     def header_info(self):
-        self._require_c_silo("header_info")
-        header = self.db.GetToc()
-        return header
+        if self._backend == "silo":
+            return self.db.GetToc()
+        if self.db is None:
+            raise ValueError("Silo data is closed")
+        var_names, dir_names = [], []
+        for name, kind in self._rusilo_entries().items():
+            if not name.startswith("header/"):
+                continue
+            rest = name[len("header/"):]
+            if kind == "Directory":
+                rest = rest.rstrip("/")
+                if rest and "/" not in rest:
+                    dir_names.append(rest)
+            elif rest and "/" not in rest and not kind.endswith("*"):
+                var_names.append(rest)
+        return SimpleNamespace(var_names=tuple(sorted(var_names)),
+                               dir_names=tuple(sorted(dir_names)),
+                               nvar=len(var_names),
+                               ndir=len(dir_names))
 
     # Xmax variable contains the max value for each axis of the grid, for each level
     def xmax_all(self):

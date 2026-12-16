@@ -251,12 +251,39 @@ impl SiloFile {
         }
     }
 
-    /// Read a standalone PDB II short, integer, float, or double symbol.
+    /// Read a standalone PDB II short, integer, long (8-byte), float, or double symbol.
     pub fn read_numeric(&self, name: &str) -> SiloResult<crate::objects::var::VariableData> {
         match &self.backend {
             SiloFileBackend::Real(reader) => reader.read_numeric(name),
             SiloFileBackend::Synthetic(_) => Err(SiloError::Unsupported(
                 "Standalone numeric symbols in synthetic PDB files".into(),
+            )),
+        }
+    }
+
+    /// Read a standalone PDB II char symbol as a string, up to the first
+    /// null character, like a C string (e.g. PION's `pion_version`, or a
+    /// multivar's `<name>_varnames`, the block names separated by ';').
+    pub fn read_string(&self, name: &str) -> SiloResult<String> {
+        match &self.backend {
+            SiloFileBackend::Real(reader) => {
+                let bytes = reader.read_chars(name)?;
+                let end = bytes.iter().position(|&b| b == 0).unwrap_or(bytes.len());
+                Ok(String::from_utf8_lossy(&bytes[..end]).into_owned())
+            }
+            SiloFileBackend::Synthetic(_) => Err(SiloError::Unsupported(
+                "Standalone char symbols in synthetic PDB files".into(),
+            )),
+        }
+    }
+
+    /// List every PDB II symbol (plain arrays as well as Silo objects) with
+    /// its PDB type, e.g. "double", "char" or "Group *".
+    pub fn list_entries(&self) -> SiloResult<HashMap<String, String>> {
+        match &self.backend {
+            SiloFileBackend::Real(reader) => Ok(reader.list_entries()),
+            SiloFileBackend::Synthetic(_) => Err(SiloError::Unsupported(
+                "Listing symbols of synthetic PDB files".into(),
             )),
         }
     }

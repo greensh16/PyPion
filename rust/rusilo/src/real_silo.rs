@@ -28,6 +28,8 @@ pub struct RealSiloReader {
     chart_offset: u64,
     group_size: u64,
     endianness: Endianness,
+    /// Size of the PDB type "long" in this file (4 or 8 bytes).
+    long_bytes: u8,
 }
 
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -219,6 +221,7 @@ macro_rules! pdb_number {
 
 pdb_number!(i16, "short", read_i16_into);
 pdb_number!(i32, "integer", read_i32_into);
+pdb_number!(i64, "long", read_i64_into);
 pdb_number!(f32, "float", read_f32_into);
 pdb_number!(f64, "double", read_f64_into);
 
@@ -329,7 +332,7 @@ impl RealSiloReader {
             pointer @ (4 | 8),
             2,
             4,
-            4 | 8,
+            long_bytes @ (4 | 8),
             4,
             8,
             byte_order_and_format @ ..,
@@ -472,6 +475,7 @@ impl RealSiloReader {
             chart_offset,
             group_size,
             endianness,
+            long_bytes: *long_bytes,
         })
     }
 
@@ -792,10 +796,54 @@ impl RealSiloReader {
             "integer" | "int" => self.read_array(entry).map(VariableData::Int32),
             "float" => self.read_array(entry).map(VariableData::Float32),
             "double" => self.read_array(entry).map(VariableData::Float64),
+            "long" if self.long_bytes == 8 => self.read_array(entry).map(VariableData::Int64),
             kind => Err(SiloError::Unsupported(format!(
                 "Reading numeric symbol '{name}' of PDB type {kind}"
             ))),
         }
+    }
+
+    /// Read a standalone PDB II char symbol, such as a Silo string variable
+    /// or a multivar's list of block names, as raw bytes.
+    pub fn read_chars(&self, name: &str) -> SiloResult<Vec<u8>> {
+        let entry = self
+            .entries
+            .get(name.trim_start_matches('/'))
+            .ok_or_else(|| SiloError::ObjectNotFound(name.to_owned()))?;
+        if entry.kind != "char" {
+            return Err(SiloError::Unsupported(format!(
+                "Reading char symbol '{name}' of PDB type {}",
+                entry.kind
+            )));
+        }
+        if entry
+            .offset
+            .checked_add(entry.count as u64)
+            .is_none_or(|end| end > self.chart_offset)
+        {
+            return Err(invalid("Invalid PDB char array"));
+        }
+        let mut bytes = Vec::new();
+        bytes
+            .try_reserve_exact(entry.count)
+            .map_err(|err| SiloError::Memory(err.to_string()))?;
+        bytes.resize(entry.count, 0);
+        let mut reader = self
+            .reader
+            .lock()
+            .map_err(|_| SiloError::Pdb("PDB reader lock poisoned".into()))?;
+        reader.seek(SeekFrom::Start(entry.offset))?;
+        reader.read_exact(&mut bytes)?;
+        Ok(bytes)
+    }
+
+    /// All PDB II symbols (plain arrays as well as Silo objects), with their
+    /// PDB types, e.g. "double", "char" or "Group *".
+    pub fn list_entries(&self) -> HashMap<String, String> {
+        self.entries
+            .iter()
+            .map(|(name, entry)| (name.clone(), entry.kind.clone()))
+            .collect()
     }
 
     fn read_variable(&self, name: &str, include_layout: bool) -> SiloResult<Variable> {

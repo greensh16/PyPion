@@ -26,7 +26,8 @@ bundled Rust reader for PDB II snapshots.
 | `level_min()`, `level_max()` | Bounds of the current refinement level. |
 | `xmin_all()`, `xmax_all()` | Bounds across the refinement levels. Supply all level files for format 1. |
 | `level_dir()` | Data directory for the selected level within the Silo file. |
-| `header_info()`, `variable(par)`, `parameter(data)` | Low-level C Silo operations for the current table of contents, values in the current directory, and per-domain arrays with minimum extents. |
+| `header_info()` | Table of contents. With C Silo, Silo's `DBtoc` for the current directory; with `backend="rusilo"`, the `var_names`, `dir_names`, `nvar` and `ndir` of `/header`. |
+| `variable(par)`, `parameter(data)` | Low-level C Silo operations for values in the current directory and per-domain arrays with minimum extents. |
 
 See [array axes and units](reading.md#fields-axes-and-units) for the
 dictionary keys, axis order, and time units.
@@ -46,6 +47,12 @@ pressure = grid.asarray()
 ```
 
 `list_multiblock_variables()` lists fields available for assembly.
+`read_numeric(name)` reads a plain numeric variable (e.g.
+`/header/NGrid`, or the 8-byte `long` `/header/Ncell`) and
+`read_string(name)` a `char` variable, up to its first null character
+(e.g. `/header/pion_version`, or a multivar's block list
+`/level_00/Density_varnames`, whose entries are separated by `;`).
+`list_entries()` returns a dict of every PDB symbol and its type.
 `read_region()` reads index ranges and `read_slice()` selects a plane by
 index or physical coordinate. Use `ReadData` for PION snapshot layout,
 refinement levels, and simulation metadata.
