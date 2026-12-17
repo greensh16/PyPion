@@ -11,7 +11,6 @@ use pyo3::IntoPyObjectExt;
 use pyo3::exceptions::{PyKeyError, PyOSError, PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict, PyList};
-#[cfg(feature = "ffi")]
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -136,6 +135,16 @@ impl PySiloFile {
     fn read_numeric<'py>(&self, py: Python<'py>, name: &str) -> PyResult<Bound<'py, PyList>> {
         let values = py.detach(|| self.inner.read_numeric(name))?;
         numeric_list(py, &values)
+    }
+
+    /// Read a standalone PDB II char symbol as a string (up to the first null).
+    fn read_string(&self, py: Python<'_>, name: &str) -> PyResult<String> {
+        Ok(py.detach(|| self.inner.read_string(name))?)
+    }
+
+    /// Dict of every PDB II symbol name and its PDB type ("double", "char", ...).
+    fn list_entries(&self) -> PyResult<HashMap<String, String>> {
+        Ok(self.inner.list_entries()?)
     }
 
     /// Names of multiblock variables available for assembly.
