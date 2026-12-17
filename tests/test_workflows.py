@@ -71,7 +71,7 @@ def test_3d_slice_extents_follow_the_labeled_axes():
                 "data": [np.arange(1., 61.).reshape(3, 4, 5)],
                 "min_extents": [[0., 0., 0.]],
                 "max_extents": [[u.pc.to(u.cm) * scale for scale in (1, 2, 3)]],
-                "sim_time": 0. * u.s,
+                "sim_time": 0.,
             }
 
     figure = plt.figure()

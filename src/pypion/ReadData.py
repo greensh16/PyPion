@@ -73,7 +73,7 @@ class ReadData(OpenData):
             "data": data,
             "max_extents": level_max,
             "min_extents": level_min,
-            "sim_time": sim_time if rank == 3 else sim_time.value,
+            "sim_time": sim_time.value,
         }
 
     # Function to read 1D data from multiple nested grid levels from
@@ -196,7 +196,7 @@ class ReadData(OpenData):
         arr = [[None]] * level
         level_max = [[None]] * level
         level_min = [[None]] * level
-        sim_time = self.sim_time()
+        sim_time = self.sim_time().value
 
         # one level at a time (the levels' directories of one file, or the
         # files of an old snapshot)

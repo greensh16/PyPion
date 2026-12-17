@@ -81,6 +81,18 @@ def test_same_data_all_layouts(ndim, var):
         assert ref["sim_time"] == new["sim_time"]
 
 
+@pytest.mark.parametrize("backend", ["silo", "rusilo"])
+@pytest.mark.parametrize("ndim", [1, 2, 3])
+def test_sim_time_is_float_seconds(ndim, backend):
+    r = ReadData(new_file(ndim, "new1"), backend=backend)
+    try:
+        t = getattr(r, GET[ndim])("Density")["sim_time"]
+        assert isinstance(t, float)
+        assert t == r.sim_time().to_value("s")
+    finally:
+        r.close()
+
+
 def test_single_name_and_list_equivalent():
     # a file name and a one-element list give the same result
     a, _, _ = read(new_file(2, "new4"), 2, "Density")
