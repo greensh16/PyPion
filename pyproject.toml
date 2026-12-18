@@ -20,7 +20,7 @@ classifiers = [
     "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering :: Astronomy",
 ]
-keywords = ["pion", "pion-reader", "silo", "visualisation", "computational fluid dynamics"]
+keywords = ["pion", "pion-reader", "silo", "zarr", "stellar-wind", "visualisation", "computational fluid dynamics"]
 requires-python = ">=3.9"
 dependencies = [
     "numpy",
@@ -33,6 +33,10 @@ dependencies = [
 rusilo = []
 # needed only for pion2yt.py, derived_fields_yt.py and example_plots_yt.py
 yt = ["yt >= 4.4.0"]
+# needed only to read stellar-wind Zarr stores (pypion.stellar_wind)
+zarr = ["zarr >= 3"]
+# needed only for synthetic maps from stellar-wind stores (pypion.synthetic)
+synthetic = ["zarr >= 3", "scipy >= 1.12"]
 
 [project.urls]
 Homepage = "https://github.com/greensh16/PyPion"

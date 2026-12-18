@@ -92,6 +92,44 @@ Time bounds are inclusive. Use `sec`, `yr`, or `kyr` as `time_unit`.
 series also include the last selected snapshot. Incomplete snapshots in
 the selected range raise an error.
 
+## Read stellar-wind Zarr stores
+
+PyPion also reads the Zarr v3 stores written by the stellar-wind 3D MHD
+code. Install the optional reader with `python -m pip install 'pypion[zarr]'`.
+
+A store holds every snapshot of a run, so `StellarWindData` takes the
+store path and a snapshot index (default `-1`, the last complete one).
+`stellar_wind_snapshots` lists the complete snapshots and accepts the
+same time bounds as `batch_silos`, plus `Myr`.
+
+~~~python
+from pypion import StellarWindData, stellar_wind_snapshots
+
+for index in stellar_wind_snapshots("run.zarr", start_time=10, time_unit="kyr"):
+    with StellarWindData("run.zarr", snapshot=index) as reader:
+        density = reader.get_3Darray("density")
+        print(reader.sim_time(), density["data"][0].shape)
+~~~
+
+`get_3Darray` returns the dictionary described above. Level 0 is the full
+grid. In a statically refined run, level 1 is the finest-level box stored
+under `refined/`. Extents are in centimetres and `sim_time` is in seconds,
+as for PION.
+
+Pass stellar-wind's field names (`density`, `velocity_x`, `pressure`,
+`temperature`, `mach`, `mag_x`, `wind_fraction`, `ionized_fraction`, and so
+on) to get values in the store's units: g cm<sup>-3</sup>, km s<sup>-1</sup>,
+dyne cm<sup>-2</sup>, K, and code units for the magnetic field. The PION
+names `Density`, `Pressure`, `Temperature`, and `VelocityX`/`Y`/`Z` are also
+accepted and return PION's CGS units, so velocities come back in cm s<sup>-1</sup>.
+`reader.units(field)` reports the unit and `reader.fields()` lists the
+stored fields.
+
+`reader.plot_slices(field, y=0.0, z=0.0, log=True)` draws XZ and XY planes
+at native resolution on every level, like `Plotting3d.plot_slices`.
+`reader.read_refined_slice(field, axis="z", coordinate=0.0)` returns the
+planes with their cell edges in centimetres.
+
 ## Diagnose a read failure
 
 - A missing companion file can cause a format 2 read to fail even if the

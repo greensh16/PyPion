@@ -32,6 +32,22 @@ bundled Rust reader for PDB II snapshots.
 See [array axes and units](reading.md#fields-axes-and-units) for the
 dictionary keys, axis order, and time units.
 
+## stellar-wind Zarr stores
+
+Import `StellarWindData` and `stellar_wind_snapshots` from `pypion`. Both
+need the `zarr` extra. See [Read stellar-wind Zarr stores](reading.md#read-stellar-wind-zarr-stores).
+
+| Method or attribute | Result or effect |
+| --- | --- |
+| `StellarWindData(store, snapshot=-1)` | Open one complete snapshot. Negative indices count back from the last complete snapshot. Usable as a context manager. |
+| `get_3Darray(param)` | Per-level `(z, y, x)` float64 arrays, extents in cm, and time in seconds, as for `ReadData`. |
+| `read_refined_slice(param, *, axis="z", coordinate=0.0)`, `plot_slices(param, *, y=0.0, z=0.0, cmap="viridis", log=False, limits=None)` | A plane through every level that contains it, or a figure of XZ and XY planes. Coordinates in cm. |
+| `fields()`, `units(param)` | Stored field names, and the unit of the values `get_3Darray(param)` returns. |
+| `read_field(param, *, snapshot=None, level=0)`, `coordinates(level=0)`, `times_myr()` | One level of a field in the store's float32, for any complete snapshot; cell-centre coordinates in pc; every slot of the time axis in Myr. |
+| `sim_time()`, `ndim()`, `ngrid()`, `nlevels()`, `open(level)`, `level_min()`, `level_max()`, `xmin()`, `xmax()`, `xmin_all()`, `xmax_all()` | As for `ReadData`. Bounds in cm. |
+| `snapshot`, `snapshots`, `attrs`, `config`, `derived` | Selected index, complete indices, and the store's provenance attributes. |
+| `stellar_wind_snapshots(store, start_time=None, finish_time=None, time_unit=None, out_frequency=None)` | Indices of complete snapshots. `time_unit` is `sec`, `yr`, `kyr`, or `Myr`. |
+
 ## Low-level Silo reads with Rusilo
 
 Import `SiloFile` from `pypion.rusilo` to use the embedded reader directly.
@@ -84,12 +100,13 @@ with the same inputs as `ReadData`. The legacy methods accept a Matplotlib figur
 
 ## yt and chemistry
 
-These interfaces use C Silo. The yt adapter also requires the `yt`
+These interfaces use C Silo, except `SyntheticMaps`, which reads stellar-wind stores and either Silo backend. The yt adapter also requires the `yt`
 extra, as described in [Analysis with yt and chemistry metadata](analysis.md).
 
 | Import | Method | Result |
 | --- | --- | --- |
 | `from pypion.pion2yt import pion2yt` | `make_snapshots(data_path, file_base)` | Catalog of primary filenames in timestep order. Iterate it one snapshot at a time. |
 | `from pypion.pion2yt import pion2yt` | `get_ds(filename, quantities=["density"], **kwargs)` | A yt dataset for one 2D or 3D snapshot. |
+| `from pypion.synthetic import SyntheticMaps` | `compute_all(inclination_deg=0.0, pa_deg=0.0, beam_fwhm_arcsec=None, projection_axis=None)` | Synthetic X-ray, H&alpha;, radio, IR and emission-measure maps of a stellar-wind snapshot. Build it with `SyntheticMaps.from_pion(snapshots, snap_idx=-1, *, level=0, backend="silo", ...)` for 3D PION snapshots. See [synthetic maps](analysis.md#synthetic-maps-from-stellar-wind-and-pion-snapshots). |
 | `from pypion import microphysics` | `load_chemistry()` | Populates the reader's `chemistry_container` from the supplied snapshot. |
 | `from pypion import microphysics` | `get_elements()`, `get_chemical_tracers()` | Elements and grouped tracer names from loaded chemistry metadata. |
